@@ -30,24 +30,28 @@
         <p class="eyebrow">Sales</p>
         <h2>Lead response</h2>
         <p>See how a new enquiry is qualified, turned into a draft reply, and routed to the next step.</p>
+        <p class="catalog-price" data-price-for="lead-responder" hidden></p>
         <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=lead-responder">Test lead response <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=lead-responder">Enquire</a></div>
       </article>
       <article class="site-panel site-panel-dark">
         <p class="eyebrow">Operations · Live call</p>
         <h2>AI voice receptionist</h2>
         <p>Talk to Sam about answering calls after hours, taking messages, or booking customers in.</p>
+        <p class="catalog-price" data-price-for="voice-agent" hidden></p>
         <div class="site-actions"><a class="site-button site-button-primary" href="/voice.html">Open Voice Lab <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=voice-agent">Enquire</a></div>
       </article>
       <article class="site-panel">
         <p class="eyebrow">Operations</p>
         <h2>Review requests</h2>
         <p>Follow a sample customer from a completed sale to a review invitation.</p>
+        <p class="catalog-price" data-price-for="review-automation" hidden></p>
         <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=review-automation">Test review requests <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=review-automation">Enquire</a></div>
       </article>
       <article class="site-panel">
         <p class="eyebrow">Marketing</p>
         <h2>Content planning</h2>
         <p>Turn one business update into a set of draft social posts you can review before publishing.</p>
+        <p class="catalog-price" data-price-for="content-engine" hidden></p>
         <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=content-engine">Test content planning <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=content-engine">Enquire</a></div>
       </article>
     </section>
@@ -60,5 +64,21 @@
       <a href="/rishi.html">About</a>
     </nav>
   </footer>
+  <script>
+    fetch('/api/automations').then(response => {
+      if (!response.ok) throw new Error('Pricing unavailable');
+      return response.json();
+    }).then(({ automations }) => {
+      const prices = new Map(automations.map(({ slug, priceLabel }) => [slug, priceLabel]));
+      document.querySelectorAll('[data-price-for]').forEach(element => {
+        const price = prices.get(element.dataset.priceFor);
+        if (!price) return;
+        element.textContent = price + ' per location / month';
+        element.hidden = false;
+      });
+    }).catch(() => {
+      // The demo links and enquiry paths remain available when pricing cannot load.
+    });
+  </script>
 </body>
 </html>

@@ -71,6 +71,7 @@ button:disabled { cursor: default; opacity: .55; }
 .site-panel-dark p:not(.eyebrow), .site-panel-dark .eyebrow, .site-panel-dark .site-text-link { color: #e7dcf6; }
 .site-panel + .site-panel-stacked, .site-grid + .site-panel, .site-panel + .site-grid { margin-top: 18px; }
 .demo-grid article { display: flex; flex-direction: column; align-items: start; min-height: 228px; }
+.catalog-price { font-size: 14px; font-weight: 680; }
 .demo-grid .site-actions { margin-top: auto; padding-top: 22px; }
 .faq summary { font-weight: 650; cursor: pointer; padding: 12px 0; }
 .faq details + details { border-top: 1px solid var(--line); }
