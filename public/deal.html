@@ -114,7 +114,11 @@
     return r.json();
   }).then(({ automations }) => {
     const wanted = urlParams.get('auto');
-    const choices = automations.map(automation => {
+    const services = [...automations, {
+      slug: 'social-content-publishing',
+      name: 'Social content automation',
+    }];
+    const choices = services.map(automation => {
       const label = document.createElement('label');
       label.className = 'choice';
       const input = document.createElement('input');
@@ -132,9 +136,9 @@
 
   function showErrors(errors) {
     const box = $('formError');
-    box.innerHTML = errors.map(e => '• ' + e).join('<br>');
-    box.classList.add('show');
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    box.textContent = errors.join(' ');
+    box.hidden = false;
+    box.focus();
   }
 
   $('dealForm').addEventListener('submit', async (e) => {
