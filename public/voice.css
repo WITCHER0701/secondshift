@@ -40,7 +40,12 @@
 .call-actions button span { margin-left: 14px; }
 .end-call { background: #fde3e7; border-color: #fde3e7; color: #682b3c; }
 #live-status { min-height: 40px; color: #d6cbe5; font-size: 12px; margin: 14px auto 0; max-width: 320px; }
-#dograh-widget-root { display: none !important; }
+.voice-output { width: min(345px, 100%); margin: 0 auto; color: #e5d8f4; font-size: 13px; }
+.voice-output summary { width: fit-content; margin-inline: auto; cursor: pointer; }
+.voice-output-fields { display: grid; gap: 7px; padding: 11px 0 0; }
+.voice-output select { width: 100%; padding: 7px 8px; border: 1px solid #aa92c6; border-radius: 7px; background: #fff; color: var(--ink); }
+.voice-output-fields button { justify-self: start; background: #e6d5fd; color: #2d1f4b; }
+#voice-output-status:empty { display: none; }
 
 .scenario-panel { background: #fff; border: 1px solid var(--line); padding: 24px; }
 .scenario-panel fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }

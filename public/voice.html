@@ -8,9 +8,9 @@
   <title>Voice Lab | SecondShift</title>
   <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/voice.css">
-  <script src="/voice-transport.js?v=stream" defer></script>
-  <script src="/voice-demo.js?v=stream" defer></script>
+  <link rel="stylesheet" href="/voice.css?v=output">
+  <script src="/voice-transport.js?v=output" defer></script>
+  <script src="/voice-demo.js?v=output" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -49,7 +49,15 @@
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
           <p id="live-status" role="status">Uses your microphone during the call. Please use sample details.</p>
         </div>
-        <div id="dograh-inline-container"></div>
+        <details class="voice-output" id="voice-output">
+          <summary>Audio output</summary>
+          <div class="voice-output-fields">
+            <label for="voice-speaker">Play Sam through</label>
+            <select id="voice-speaker" disabled><option value="">System default</option></select>
+            <button type="button" id="voice-tone">Test sound</button>
+            <p id="voice-output-status" role="status"></p>
+          </div>
+        </details>
       </section>
 
       <section class="scenario-panel" aria-labelledby="scenarios-heading">

@@ -9,7 +9,7 @@ class SecondShiftVoiceTransport {
     this.context.resume().catch(() => {});
   }
 
-  async start(config) {
+  async start(config, prepareOutput) {
     if (!this.context.audioWorklet) throw new Error('AudioWorklet unavailable');
     await this.context.audioWorklet.addModule('/voice-capture.js?v=stream');
     if (this.stopped) return;
@@ -21,6 +21,8 @@ class SecondShiftVoiceTransport {
       return;
     }
     this.stream = stream;
+    await prepareOutput();
+    if (this.stopped) return;
     this.source = this.context.createMediaStreamSource(stream);
     this.capture = new AudioWorkletNode(this.context, 'secondshift-capture', {
       channelCount: 1, channelCountMode: 'explicit',
@@ -90,6 +92,10 @@ class SecondShiftVoiceTransport {
     if (this.stopped || this.context.state !== 'running') return false;
     for (const packet of this.pendingAudio.splice(0)) this.schedule(packet);
     return true;
+  }
+
+  setOutput(deviceId) {
+    return this.context.setSinkId(deviceId);
   }
 
   stop() {
