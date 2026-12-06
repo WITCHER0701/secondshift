@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Test Drive — SecondShift</title>
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" href="/site-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Run a real SecondShift automation live: trigger it, watch every step, see the exact dashboards you'll own. Then hire the shift.">
+<meta name="description" content="Try a SecondShift automation with sample data and follow every step.">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/site.css">
 <style>
   .td-layout { display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: start; }
   .td-picker { margin-bottom: 26px; }
@@ -38,6 +39,20 @@
   .score-hot { background: rgba(255,69,58,.15); color: #ff453a; border: 1px solid rgba(255,69,58,.4); }
   .score-warm { background: rgba(255,159,10,.15); color: #ffd60a; border: 1px solid rgba(255,159,10,.4); }
   .score-cold { background: rgba(100,210,255,.15); color: #64d2ff; border: 1px solid rgba(100,210,255,.4); }
+  .lean-page {
+    --bg: var(--paper); --bg-card: white; --bg-card-hover: #f9f7fc;
+    --text: var(--ink); --text-2: var(--muted); --text-3: #665e76;
+    --accent: var(--violet); --line-strong: #d5cce3;
+    font-family: system-ui, sans-serif;
+  }
+  .lean-page #tdName { color: var(--violet); }
+  .lean-page .td-picker input { display: block; flex: none; accent-color: var(--violet); }
+  .lean-page .td-picker .pick.on { background: #ede6f8; border-color: #ad98cf; }
+  .lean-page .td-right { min-width: 0; padding: clamp(12px, 3vw, 24px); border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, #38275d, #211a36); color: #f9f6ff; }
+  .lean-page .check-list { --bg-card: #2d2146; --text: #f9f6ff; --text-2: #ddd1ee; --text-3: #ddd1ee; --line: #644c84; }
+  .lean-page .check-item { opacity: 1; }
+  .lean-page .device { max-width: 100%; }
+  .lean-page .btn-primary:hover { background: #523884; box-shadow: none; }
   @media (max-width: 960px) { .td-layout { grid-template-columns: 1fr; } }
 </style>
   <meta property="og:title" content="SecondShift — business automations that work after close">
@@ -45,68 +60,60 @@
   <meta property="og:image" content="https://www.secondshift.space/logo.png">
 <meta property="og:url" content="https://www.secondshift.space/">
 </head>
-<body>
+<body class="lean-page">
 
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="/" class="nav-logo">
-      <img src="/logo.png" alt="SecondShift" style="height:20px;width:auto;display:block">
-    </a>
-    <div class="nav-links">
-      <a href="/index.html">Home</a>
-      <a href="/automations.html">Automations</a>
-      <a href="/process.html">Process</a>
-      <a href="/deal.html" class="nav-cta">Make a Deal</a>
-    </div>
-  </div>
-</nav>
-
-<header class="page-hero" style="padding-bottom:40px">
-  <div class="hero-glow" style="position:absolute;inset:0" data-parallax="0.15"></div>
-  <div class="page-hero-inner">
-    <span class="eyebrow">Live Sandbox — real engines, no scripts</span>
-    <h1>Test drive <span class="text-gradient" id="tdName">an automation</span></h1>
-    <p class="lead" style="max-width:620px;margin-top:18px">You're the customer now. Everything that fires on the right is the <b>actual engine</b> Rishi ships to paying businesses — same API, same code path. Try to break it.</p>
-  </div>
-</header>
-
-<section class="section" style="padding-top:10px">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <nav aria-label="Main navigation">
+      <a href="/automations.html" aria-current="page">Demos</a>
+      <a href="/voice.html">Voice Lab</a>
+      <a class="header-cta" href="/deal.html">Let’s talk <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="page" id="main">
+    <header class="page-intro">
+      <p class="eyebrow">Automation demos</p>
+      <h1>Test drive <span id="tdName">an automation</span>.</h1>
+      <p class="intro-copy">Choose an automation, try it with sample data, and watch each step as it runs.</p>
+    </header>
+<section aria-label="Automation test drive">
   <div class="td-layout">
     <!-- LEFT: picker + controls -->
     <div>
       <div class="td-picker">
-        <h3 style="margin-bottom:14px">1 · Pick a system</h3>
+        <h3 style="margin-bottom:14px">Pick an automation</h3>
         <div id="pickerBox"><!-- picks injected --></div>
       </div>
       <div class="run-panel">
-        <h3 style="margin-bottom:8px">2 · Run it</h3>
-        <p class="muted" style="font-size:13.5px" id="runHint">The engine fires on the right, step by step. Nothing is faked — these are the live production endpoints.</p>
+        <h3 style="margin-bottom:8px">Run the demo</h3>
+        <p class="muted" style="font-size:13.5px" id="runHint">Watch each step in the preview.</p>
 
         <!-- content mode inputs -->
         <div class="mode-fields hidden" id="contentFields">
-          <div><label>Business name</label><input id="cfBiz" value="Glow Studio"></div>
-          <div><label>What did you photograph? <span class="muted">(the one input)</span></label><input id="cfSubject" value="balayage transformation"></div>
+          <div><label for="cfBiz">Business name</label><input id="cfBiz" value="Glow Studio"></div>
+          <div><label for="cfSubject">What did you photograph? <span class="muted">(the one input)</span></label><input id="cfSubject" value="balayage transformation"></div>
           <div>
-            <label>Brand voice</label>
+            <label for="cfVibe">Brand voice</label>
             <select id="cfVibe">
               <option value="playful">Playful (salons, cafés, gyms)</option>
               <option value="premium">Premium (studios, clinics, detailers)</option>
               <option value="local" selected>Local & neighborly (home services, restaurants)</option>
             </select>
           </div>
-          <div><label>City</label><input id="cfCity" value="Austin"></div>
-          <div><label>This week's offer <span class="muted">(optional)</span></label><input id="cfOffer" value="20% off first visit"></div>
+          <div><label for="cfCity">City</label><input id="cfCity" value="Austin"></div>
+          <div><label for="cfOffer">This week's offer <span class="muted">(optional)</span></label><input id="cfOffer" value="20% off first visit"></div>
         </div>
 
         <!-- lead mode input -->
         <div class="mode-fields hidden" id="leadFields">
           <div>
-            <label>Paste an incoming lead — like the one your form just captured</label>
+            <label for="lfRaw">Enter a sample enquiry</label>
             <textarea id="lfRaw">Hi, I'm Dana. My kitchen faucet is leaking badly and the cabinet is soaked. Need someone asap this week. Budget maybe $600? dana@example.com</textarea>
           </div>
         </div>
 
-        <button class="btn btn-primary run-btn" id="runBtn">⚡ Start the shift</button>
+        <button class="site-button site-button-primary run-btn" id="runBtn" disabled>Run demo</button>
         <div class="td-stats" style="margin-top:18px" id="tdStats"></div>
       </div>
     </div>
@@ -121,7 +128,7 @@
             <div class="screen-avatar" id="screenAvatar" style="background:#8e8e93">?</div>
             <div><b id="screenBiz">Choose an automation</b><span id="screenSub">standing by…</span></div>
           </div>
-          <div class="screen-body" id="screenBody"></div>
+          <div class="screen-body" id="screenBody" role="log" aria-label="Demo output"></div>
           <div class="screen-cta hidden" id="screenCta"></div>
         </div>
       </div>
@@ -129,43 +136,22 @@
   </div>
 </section>
 
-<!-- conversion band -->
-<section style="position:relative;overflow:hidden;padding:100px 0">
-  <div class="hero-glow" style="position:absolute;inset:0" data-parallax="0.2"></div>
-  <div class="section" style="text-align:center;position:relative;padding:30px 22px">
-    <h2 class="reveal" style="margin-bottom:16px">Liked the shift?</h2>
-    <p class="lead reveal" style="max-width:520px;margin:0 auto 30px">Tell us which worker you tested and Rishi will map it to your business on a 30-minute call.</p>
-    <a href="/deal.html" class="btn btn-primary reveal" id="dealCta">Hire the shift →</a>
-  </div>
+<section class="site-panel site-panel-stacked" style="margin-top:24px">
+  <h2>Would this help your business?</h2>
+  <p>Tell us which workflow you tried and where you’d use it.</p>
+  <div class="site-actions"><a href="/deal.html" class="site-button site-button-primary" id="dealCta">Enquire about this automation ↗</a><a class="site-button" href="/automations.html">Browse all demos <span aria-hidden="true">↗</span></a></div>
 </section>
-
-<footer class="footer">
-  <div class="footer-inner">
-    <div style="max-width:300px">
-      <div class="nav-logo" style="margin-bottom:12px">
-        <img src="/logo.png" alt="SecondShift" style="height:22px;width:auto;display:block">
-      </div>
-      <p class="dim" style="font-size:13px">Watch the shift work. Then hire it.</p>
-    </div>
-    <div>
-      <h5>Explore</h5>
-      <a href="/index.html">Home</a>
-      <a href="/automations.html">Automations</a>
-      <a href="/process.html">Process</a>
-    </div>
-    <div>
-      <h5>Business</h5>
-      <a href="/deal.html">Hire the shift</a>
-      <a href="/rishi.html">About Rishi</a>
-      <a href="/admin.html">Owner login</a>
-    </div>
-  </div>
-  <div class="footer-bottom">© 2026 SecondShift · Built and operated by Rishi Raj Singh</div>
-</footer>
+  </main>
+  <footer class="page page-footer">
+    <p>SecondShift · Built by Rishi Raj Singh</p>
+    <nav aria-label="Footer">
+      <a href="/automations.html">Demos</a>
+      <a href="/process.html">How it works</a>
+      <a href="/rishi.html">About</a>
+    </nav>
+  </footer>
 
 <script src="/script.js"></script>
-<script src="/scroll.js"></script>
-<script src="/tts.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -176,12 +162,17 @@
   const api = (p, body) => fetch(p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then(r => r.json());
 
   // ── load catalog ──
-  fetch('/api/automations').then(r => r.json()).then(({ automations: list }) => {
+  fetch('/api/automations').then(r => {
+    if (!r.ok) throw new Error('Catalog unavailable');
+    return r.json();
+  }).then(({ automations: list }) => {
     automations = list;
     renderPicker();
     const wanted = urlParams.get('auto');
     const pick = automations.find(a => a.slug === wanted) || automations[0];
     if (pick) selectAutomation(pick.slug);
+  }).catch(() => {
+    $('pickerBox').textContent = 'The demos could not load. Refresh the page to try again.';
   });
 
   function renderPicker() {
@@ -192,38 +183,49 @@
         <input type="radio" name="auto" value="${a.slug}">
       </label>
     `).join('');
-    document.querySelectorAll('.pick').forEach(p => p.addEventListener('click', () => selectAutomation(p.dataset.slug)));
+    $('pickerBox').querySelectorAll('input').forEach(input => {
+      input.addEventListener('change', () => selectAutomation(input.value));
+    });
   }
 
   function selectAutomation(slug) {
     current = automations.find(a => a.slug === slug);
     if (!current) return;
-    document.querySelectorAll('.pick').forEach(p => p.classList.toggle('on', p.dataset.slug === slug));
+    $('pickerBox').querySelectorAll('input').forEach(input => {
+      input.checked = input.value === slug;
+      input.closest('.pick').classList.toggle('on', input.checked);
+    });
     $('tdName').textContent = current.name;
     $('screenBiz').textContent = 'Demo Business';
     $('screenSub').textContent = current.name + ' · standing by…';
     const av = $('screenAvatar');
     av.textContent = current.icon; av.style.background = current.accent;
-    $('screenBody').innerHTML = `<div class="bubble">Ready when you are. Tap <b>“Start the shift”</b> — this one runs the real engine.</div>`;
+    $('screenBody').innerHTML = `<div class="bubble">Select <b>Run demo</b> to start with sample data.</div>`;
     $('screenCta').classList.add('hidden');
     renderChecklist();
     $('dealCta').href = '/deal.html?auto=' + slug;
     $('runBtn').disabled = false;
-    $('runBtn').textContent = '⚡ Start the shift';
+    $('runBtn').textContent = 'Run demo';
     // mode-specific controls
     $('contentFields').classList.toggle('hidden', slug !== 'content-engine');
     $('leadFields').classList.toggle('hidden', slug !== 'lead-responder');
     $('runHint').textContent = {
-      'review-automation': 'The pipeline fires on the right, step by step — sale closed, AI message, SMS, then the interactive rating gate.',
+      'review-automation': 'Follow a sample sale through to a draft review invitation and follow-up record.',
       'voice-agent': 'A live call starts on the right. Type — or tap the mic and speak. This is the real booking engine, not a recording.',
-      'content-engine': 'Fill the brief (or keep ours) and the Content Crew generates a real 7-post week: captions, hashtags, schedule.',
-      'lead-responder': 'Paste a lead — or keep ours. First Response replies instantly, qualifies, scores, and writes the owner brief.',
+      'content-engine': 'Fill in the sample brief to generate seven draft posts with captions, hashtags, and suggested dates.',
+      'lead-responder': 'Try the example or enter a fictional enquiry. The demo drafts a reply, scores the lead, and prepares an owner brief.',
     }[slug] || 'The engine fires on the right.';
     fetch('/api/testdrive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'demo_view', slug }) });
   }
 
   function renderChecklist() {
-    $('checkList').innerHTML = current.steps.map((s, i) => `
+    const steps = current.slug === 'review-automation' ? [
+      { title: 'Sample sale', desc: 'Start from a completed invoice.' },
+      { title: 'Draft invitation', desc: 'Prepare a short request for honest feedback.' },
+      { title: 'Preview message', desc: 'See the review invitation as a customer would.' },
+      { title: 'Record follow-up', desc: 'Show the team that the invitation is ready.' },
+    ] : current.steps;
+    $('checkList').innerHTML = steps.map((s, i) => `
       <div class="check-item" data-step="${i}">
         <div class="ci-dot"></div>
         <div><b>${i + 1} · ${s.title}</b><p>${s.desc}</p></div>
@@ -264,52 +266,23 @@
     fetch('/api/testdrive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'testdrive_completed', slug: current.slug }) });
   }
 
-  /* ════════════════ 1 · REVIEWS — interactive rating gate ════════════════ */
-  function addGate() {
-    const body = $('screenBody');
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(2,8,23,.07);animation:bubble-in .35s var(--ease)';
-    wrap.innerHTML = `
-      <p class="gate-note"><b>Hi Sarah!</b> How was your visit today?</p>
-      <div class="gate-stars">${[1,2,3,4,5].map(n => `<span class="gate-star" data-v="${n}">⭐</span>`).join('')}</div>
-      <button class="gate-btn" disabled>Tap a star</button>
-      <p class="gate-note" style="font-size:10.5px">4-5★ → Google review page<br>1-3★ → private feedback to the owner</p>`;
-    body.appendChild(wrap);
-    body.scrollTop = body.scrollHeight;
-
-    const btn = wrap.querySelector('.gate-btn');
-    let val = 0;
-    wrap.querySelectorAll('.gate-star').forEach(st => st.addEventListener('click', () => {
-      val = +st.dataset.v;
-      wrap.querySelectorAll('.gate-star').forEach((x, i) => x.classList.toggle('on', i < val));
-      btn.disabled = false;
-      btn.textContent = val >= 4 ? '⭐ Post to Google' : '💬 Send private feedback';
-    }));
-    btn.addEventListener('click', () => {
-      if (val >= 4) {
-        wrap.innerHTML = `<p class="gate-note" style="font-size:14px">🎉 Thank you!</p><p class="gate-note">Opening <b>Google Maps</b> review page…</p>`;
-        const ok = document.createElement('button');
-        ok.className = 'gate-btn'; ok.disabled = true; ok.style.background = '#30d158'; ok.textContent = '✓ Redirected to Google';
-        wrap.appendChild(ok);
-        $('screenSub').textContent = 'review posted · lead captured';
-        setStep(current.steps.length - 1, 'done');
-        finish('happy', [['Flow', 'complete'], ['Steps fired', String(current.steps.length)], ['Outcome', '5★ on Google']]);
-      } else {
-        wrap.innerHTML = `<p class="gate-note" style="font-size:14px">💬 Thanks for telling us.</p><p class="gate-note">Your feedback went <b>privately to the owner</b> — not to Google. A ${val}★ public review was just intercepted.</p>`;
-        $('screenSub').textContent = 'feedback intercepted · owner alerted';
-        finish('unhappy', [['Flow', 'complete'], ['Outcome', `${val}★ intercepted`]]);
-      }
-    });
+  async function runReview() {
+    const updates = [
+      ['Sample sale completed', 'Invoice #12345 closed for a sample customer.'],
+      ['Invitation prepared', 'The workflow drafts a short message for the customer.'],
+      ['Message preview', 'Hi Sarah! Thanks for visiting. If you have a minute, we’d appreciate an honest review of your experience.'],
+      ['Follow-up recorded', 'The team can see that the sample invitation is ready. No message was sent.'],
+    ];
+    for (const [index, [title, message]] of updates.entries()) {
+      setStep(index, 'active');
+      $('screenSub').textContent = title;
+      await new Promise(resolve => setTimeout(resolve, 620));
+      addBubble('<b>' + title + '</b><br>' + message);
+      setStep(index, 'done');
+    }
+    finish('review', [['Flow', 'complete'], ['Outcome', 'Sample invitation ready']]);
   }
 
-  const reviewScript = [
-    { delay: 300,  act: () => { setStep(0, 'active'); $('screenSub').textContent = 'invoice #12345 closed'; addBubble('🧾 <b>New sale —</b> Invoice #12345 · Sarah Johnson · $278.00'); } },
-    { delay: 1300, act: () => { setStep(0, 'done'); setStep(1, 'active'); $('screenSub').textContent = 'Writing your message…'; addBubble('🤖 <b>AI personalizing the message</b> — name, service, staff, tone…'); } },
-    { delay: 2600, act: () => { setStep(1, 'done'); setStep(2, 'active'); addBubble(`Hi Sarah! 👋 Thanks for choosing us today — we loved having you! If you have a minute, would you leave us a quick Google review? It helps other customers find us.<br><span class="lnk" id="tdReviewLink">tap here to review ⭐</span><br><br>Thanks again!<br>— The Team`); $('screenSub').textContent = 'SMS delivered · 2.1s'; fetch('/api/testdrive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'testdrive_step', slug: current.slug, step: 'sms_sent' }) }); } },
-    { delay: 3400, act: () => { setStep(2, 'done'); setStep(3, 'active'); addGate(); } },
-  ];
-
-  /* ════════════════ 2 · VOICE — the real booking engine ════════════════ */
   async function runVoice() {
     const body = $('screenBody');
     let step = 0;
@@ -439,9 +412,9 @@
         $('screenBody').appendChild(card);
         $('screenBody').scrollTop = $('screenBody').scrollHeight;
         if (i === 6) {
-          $('screenSub').textContent = 'week scheduled ✓';
+          $('screenSub').textContent = 'seven drafts ready';
           addBubble('📊 <b>Monday report lands automatically:</b> impressions, engagement, top post. Approve next week with one tap.');
-          finish('generated', [['Flow', 'complete'], ['Engine', 'live content-engine'], ['Posts', '7 real, scheduled']]);
+          finish('generated', [['Flow', 'complete'], ['Engine', 'live content-engine'], ['Posts', '7 drafts']]);
         }
       }, 350 + i * 550);
     });
@@ -512,7 +485,7 @@
     $('screenBody').appendChild(sr);
     const brief = document.createElement('div');
     brief.className = 'brief-card';
-    brief.textContent = '📲 OWNER BRIEF (sent to the boss\'s phone)\n' + esc(require_brief(lead));
+    brief.textContent = 'OWNER BRIEF PREVIEW\n' + require_brief(lead);
     $('screenBody').appendChild(brief);
     $('screenBody').scrollTop = $('screenBody').scrollHeight;
     setStep(current.steps.length - 1, 'done');
@@ -534,16 +507,13 @@
 
   /* ════════════════ the runner ════════════════ */
   const runners = {
-    'review-automation': () => {
-      reviewScript.forEach(({ delay, act }) => setTimeout(act, delay));
-      setTimeout(() => $('runBtn').disabled = false, 3800);
-    },
+    'review-automation': runReview,
     'voice-agent': runVoice,
     'content-engine': runContent,
     'lead-responder': runLead,
   };
 
-  $('runBtn').addEventListener('click', () => {
+  $('runBtn').addEventListener('click', async () => {
     if (!current) return;
     $('runBtn').disabled = true;
     $('screenBody').innerHTML = '';
@@ -563,16 +533,15 @@
   });
 
   // generic fallback (only used if a catalog entry has no live engine yet)
-  function runGeneric() {
+  async function runGeneric() {
     $('screenBody').innerHTML = '';
-    current.steps.forEach((s, i) => {
-      setTimeout(() => {
-        setStep(i, 'active');
-        addBubble('STEP ' + (i + 1) + ' — ' + esc(s.title) + ': ' + esc(s.desc));
-        setStep(i, 'done');
-        if (i === current.steps.length - 1) finish('happy', [['Flow', 'complete']]);
-      }, 600 + i * 1100);
-    });
+    for (const [index, step] of current.steps.entries()) {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      setStep(index, 'active');
+      addBubble('STEP ' + (index + 1) + ' — ' + esc(step.title) + ': ' + esc(step.desc));
+      setStep(index, 'done');
+    }
+    finish('complete', [['Flow', 'complete']]);
   }
 
   // link inside the SMS opens the gate demo inline
@@ -585,7 +554,5 @@
   });
 })();
 </script>
-<script src="/ss-strobi.js" data-page="test-drive"></script>
-<script src="/ss-chrome.js" defer></script>
 </body>
 </html>
