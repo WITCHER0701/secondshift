@@ -1,0 +1,38 @@
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  api:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    environment:
+      ENABLE_SIGNUP: "false"
+      ENABLE_TELEMETRY: "false"
+      ENABLE_COTURN: "false"
+  ui:
+    ports: !override
+      - "127.0.0.1:3010:3010"
+    environment:
+      ENABLE_TELEMETRY: "false"
+  voice-bridge:
+    image: ${REGISTRY:-dograhai}/dograh-api:latest
+    entrypoint: ["python", "/app/voice-bridge.py"]
+    volumes:
+      - ./voice-bridge.py:/app/voice-bridge.py:ro
+    networks:
+      - app-network
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/v1/public/embed/audio-stream', timeout=2).read()"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+  cloudflared:
+    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "run"]
+    ports: !reset []
+    volumes:
+      - ./cloudflared.wsl.yaml:/etc/cloudflared/config.yml:ro

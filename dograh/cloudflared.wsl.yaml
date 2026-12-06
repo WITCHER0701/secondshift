@@ -1,0 +1,11 @@
+ingress:
+  - hostname: voice.secondshift.space
+    path: "^/api/v1/public/embed/audio-stream$"
+    service: http://voice-bridge:8765
+  - hostname: voice.secondshift.space
+    path: "^/api/v1/(health/?|public/embed/.*|ws/public/signaling/[^/]+)$"
+    service: http://api:8000
+  - hostname: voice-ui.secondshift.space
+    path: "^/embed/dograh-widget\\.js$"
+    service: http://ui:3010
+  - service: http_status:404

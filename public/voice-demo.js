@@ -21,8 +21,8 @@ let callId;
 let recognition;
 let sending = false;
 let live = false;
-let widget;
-let widgetUrl;
+let liveCall;
+let currentAttempt;
 let connectTimeout;
 let backup;
 let backupAttempt;
@@ -175,6 +175,8 @@ function setLiveState(state, label, message) {
 function liveFinished(message, state = 'idle') {
   clearTimeout(connectTimeout);
   live = false;
+  liveCall?.stop();
+  liveCall = undefined;
   liveAudio.hidden = true;
   setLiveState(state, state === 'error' ? 'Call unavailable' : 'Ready to try', message);
   const restoreFocus = [liveEnd, liveAudio].includes(document.activeElement);
@@ -182,78 +184,29 @@ function liveFinished(message, state = 'idle') {
   if (restoreFocus) liveStart.focus();
 }
 
-function hangUp(message, state) {
-  liveFinished(message, state);
-  Promise.resolve().then(() => widget?.end()).catch(() => {});
+function showSoundControl() {
+  if (!liveAudio.hidden) return;
+  liveAudio.hidden = false;
+  liveStatus.textContent = 'Select Enable sound to hear Sam.';
 }
 
-function agentAudio() {
-  return [...document.querySelectorAll('audio#dograh-widget-audio')].at(-1);
-}
-
-async function playLiveAudio(audio, attempt) {
-  if (!audio?.srcObject) return;
+liveAudio.addEventListener('click', async () => {
+  const call = liveCall;
   try {
-    await audio.play();
-    if (!live || currentAttempt !== attempt) return;
-    const restoreFocus = document.activeElement === liveAudio;
-    liveAudio.hidden = true;
-    liveStatus.textContent = 'Audio is on. Ask in English or Hindi.';
-    if (restoreFocus) liveEnd.focus();
-  } catch (error) {
-    if (!live || currentAttempt !== attempt) return;
-    liveAudio.hidden = false;
-    liveStatus.textContent = error?.name === 'NotAllowedError'
-      ? 'Your browser paused call audio. Select Enable sound to hear Sam.'
-      : 'Call audio hasn’t started. Select Enable sound to try again.';
+    if (await call?.enableSound() && liveCall === call) {
+      liveAudio.hidden = true;
+      liveStatus.textContent = 'Audio is on. Ask in English or Hindi.';
+      liveEnd.focus();
+    }
+  } catch (_) {
+    if (liveCall === call) liveStatus.textContent = 'Your browser couldn’t start audio. Try again or use the text demo.';
   }
-}
-
-document.addEventListener('canplay', event => {
-  if (live && consolePanel.dataset.state === 'connected' && event.target === agentAudio()) {
-    void playLiveAudio(event.target, currentAttempt);
-  }
-}, true);
-
-liveAudio.addEventListener('click', () => {
-  const audio = agentAudio();
-  if (audio?.srcObject) void playLiveAudio(audio, currentAttempt);
-  else liveStatus.textContent = 'Waiting for Sam’s audio. If it stays quiet, hang up and try again.';
 });
-
-function loadWidget(src) {
-  if (widget && src === widgetUrl) return Promise.resolve(widget);
-  return new Promise((resolve, reject) => {
-    document.querySelector('#dograh-widget-script')?.remove();
-    const script = document.createElement('script');
-    script.id = 'dograh-widget-script';
-    script.src = src;
-    const timeout = setTimeout(() => {
-      script.remove();
-      reject(new Error('Widget load timed out.'));
-    }, 12000);
-    script.onerror = () => {
-      clearTimeout(timeout);
-      script.remove();
-      reject(new Error('Widget unavailable.'));
-    };
-    script.onload = () => {
-      clearTimeout(timeout);
-      const loaded = window.DograhWidget;
-      if (typeof loaded?.start !== 'function' || typeof loaded.end !== 'function' || typeof loaded.onCallConnected !== 'function') {
-        script.remove();
-        reject(new Error('Voice widget is incompatible.'));
-        return;
-      }
-      widgetUrl = src;
-      resolve(loaded);
-    };
-    document.head.append(script);
-  });
-}
 
 liveStart.addEventListener('click', async () => {
   if (live || sending || backupAttempt) return;
+  const attempt = Symbol();
+  currentAttempt = attempt;
   live = true;
   liveEnd.textContent = 'Cancel';
   updateControls();
@@ -261,55 +214,53 @@ liveStart.addEventListener('click', async () => {
   recognition?.abort();
   window.speechSynthesis?.cancel();
   setLiveState('connecting', 'Checking line', 'Checking availability…');
-  const attempt = Symbol();
-  currentAttempt = attempt;
+  const current = () => live && currentAttempt === attempt;
   try {
+    if (!navigator.mediaDevices?.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) {
+      liveFinished('Microphone access is unavailable here. You can use the text demo below.', 'error');
+      return;
+    }
+    const call = new SecondShiftVoiceTransport({
+      connected(soundOn) {
+        if (!current()) return;
+        clearTimeout(connectTimeout);
+        liveEnd.textContent = 'Hang up';
+        setLiveState('connected', 'On the line', 'You’re connected. Ask in English or Hindi.');
+        if (!soundOn) showSoundControl();
+      },
+      soundNeeded() {
+        if (current()) showSoundControl();
+      },
+      error(message) {
+        if (current()) liveFinished(message, 'error');
+      },
+      closed(connected) {
+        if (!current()) return;
+        if (connected) liveFinished('Call ended.');
+        else liveFinished('The audio connection could not open. Try again or use the text demo.', 'error');
+      },
+    });
+    liveCall = call;
     const config = await request('/api/dograh/config');
-    if (!live || currentAttempt !== attempt) return;
+    if (!current()) return;
     if (!config.configured) {
       liveFinished('Sam is offline right now. Try the sample receptionist below.', 'error');
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      liveFinished('Microphone access is unavailable here. You can use the text demo below.', 'error');
-      return;
-    }
     setLiveState('connecting', 'Connecting', 'Allow microphone access if your browser asks.');
-    const src = new URL(config.uiUrl + '/embed/dograh-widget.js');
-    src.search = new URLSearchParams({ token: config.token, environment: 'local', apiEndpoint: config.apiUrl });
-    const cached = widget && widgetUrl === src.href;
-    const loaded = await loadWidget(src.href);
-    if (!live || currentAttempt !== attempt) {
-      if (!live) Promise.resolve(loaded.end()).catch(() => {});
-      return;
-    }
-    widget = loaded;
-    widget.onCallConnected(() => {
-      if (!live || currentAttempt !== attempt) return;
-      clearTimeout(connectTimeout);
-      liveEnd.textContent = 'Hang up';
-      liveAudio.hidden = false;
-      setLiveState('connected', 'On the line', 'Connected. Waiting for Sam’s audio…');
-      void playLiveAudio(agentAudio(), attempt);
-    });
-    widget.onCallEnd?.(() => {
-      if (live && currentAttempt === attempt) liveFinished('Call ended.');
-    });
-    widget.onError?.(error => {
-      if (!live || currentAttempt !== attempt) return;
-      hangUp(error?.name === 'NotAllowedError'
-        ? 'Allow microphone access and try again, or use the text demo.'
-        : 'The call could not connect. Try again or use the text demo.', 'error');
-    });
-    connectTimeout = setTimeout(() => hangUp('The call timed out. Try again or use the text demo.', 'error'), 30000);
-    if (!config.autoStart || cached) await widget.start();
-  } catch (_) {
-    if (live && currentAttempt === attempt) hangUp('The live agent is unavailable right now. Try the text demo.', 'error');
+    connectTimeout = setTimeout(() => {
+      if (current()) liveFinished('Audio did not connect. Check microphone access or try the text demo.', 'error');
+    }, 35000);
+    await call.start(config);
+  } catch (error) {
+    if (!current()) return;
+    liveFinished(error?.name === 'NotAllowedError'
+      ? 'Allow microphone access and try again, or use the text demo.'
+      : 'The live agent is unavailable right now. Try the text demo.', 'error');
   }
 });
 
-let currentAttempt;
-liveEnd.addEventListener('click', () => hangUp('Call ended.'));
+liveEnd.addEventListener('click', () => liveFinished('Call ended.'));
 
 function finishBackup(message, stop = false) {
   clearTimeout(backupTimeout);
@@ -369,6 +320,6 @@ backupStart.addEventListener('click', async () => {
 
 backupEnd.addEventListener('click', () => finishBackup('Backup call ended.', true));
 window.addEventListener('pagehide', () => {
-  if (live) hangUp('Call ended.');
+  if (live) liveFinished('Call ended.');
   if (backupAttempt) finishBackup('Backup call ended.', true);
 });
