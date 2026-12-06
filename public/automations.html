@@ -73,7 +73,7 @@
       document.querySelectorAll('[data-price-for]').forEach(element => {
         const price = prices.get(element.dataset.priceFor);
         if (!price) return;
-        element.textContent = price + ' per location / month';
+        element.textContent = price + ' per location';
         element.hidden = false;
       });
     }).catch(() => {
