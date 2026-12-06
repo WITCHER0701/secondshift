@@ -86,7 +86,7 @@ function parseWhen(text) {
   return d;
 }
 
-function parseService(text) {
+function parseService(text, allowFreeform = true) {
   const t = ' ' + text.toLowerCase() + ' ';
   const boundary = (needle) => new RegExp('\\b' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
   // 1) canonical keyword match for this industry (word-boundary: "air" must not fire inside "haircut")
@@ -98,6 +98,7 @@ function parseService(text) {
   const menu = menuFor(BUSINESS.type);
   const exact = menu.find((s) => t.includes(s));
   if (exact) return exact;
+  if (!allowFreeform) return null;
   // 3) freeform: strip time expressions + booking filler words and accept what's left
   const stripped = text
     .replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|tonight|morning|afternoon|evening|noon)\b/gi, ' ')
@@ -177,7 +178,7 @@ function advance(session, userText) {
   let reply = '';
 
   const answerSideQuestion = () => {
-    if (/\b(hour|open|close|when are you)\b/.test(t)) {
+    if (/\b(hours?|opening|closing|open|close|when are you)\b/.test(t)) {
       return `We're open ${BUSINESS.hours}.`;
     }
     if (/\b(how much|price|cost|charge)\b/.test(t)) {
@@ -193,7 +194,7 @@ function advance(session, userText) {
     case 'greeting': {
       s.intent = /book|appointment|schedule|service|repair|visit|check|reservation|table|haircut|nail|facial|massage|oil|brake|tire|inspection|order/i.test(text) ? 'book' : 'question';
       const side = answerSideQuestion();
-      const svcNow = parseService(text);
+      const svcNow = parseService(text, !side);
       const timey = TIMEY_RE.test(text);
       if (svcNow && timey) { s.slots.service = svcNow; reply = (side ? side + ' ' : '') + advanceToName(s, parseWhen(text)); break; }
       if (side) {
@@ -212,7 +213,7 @@ function advance(session, userText) {
     }
     case 'collect_service': {
       const side = answerSideQuestion();
-      const svc = parseService(text);
+      const svc = parseService(text, !side);
       const timey = TIMEY_RE.test(text);
       if (svc && s.tentative && !timey) {
         s.slots.service = svc; reply = advanceToName(s, new Date(s.tentative)); s.tentative = null;

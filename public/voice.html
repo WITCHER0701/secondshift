@@ -1,999 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Call The Voice — SecondShift</title>
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css">
-<style>
-  .call-wrap { max-width: 960px; margin: 0 auto; padding: calc(var(--nav-h) + 40px) 22px 80px; }
-  .call-grid { display: grid; grid-template-columns: 1fr 360px; gap: 40px; align-items: start; }
-  .call-panel { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; }
-  .call-log { display: flex; flex-direction: column; gap: 12px; min-height: 300px; max-height: 460px; overflow-y: auto; padding-right: 6px; }
-  .cl-line { max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; animation: bubble-in .3s var(--ease); }
-  .cl-agent { align-self: flex-start; background: rgba(41, 151, 255, 0.12); border: 1px solid rgba(41,151,255,.25); border-bottom-left-radius: 4px; }
-  .cl-caller { align-self: flex-end; background: var(--bg-raise); border: 1px solid var(--line); border-bottom-right-radius: 4px; }
-  .cl-who { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; opacity: .6; }
-  .cl-status { display: flex; align-items: center; gap: 10px; padding: 12px 0 18px; color: var(--text-2); font-size: 13.5px; }
-  .wave { display: flex; gap: 3px; align-items: center; height: 18px; }
-  .wave i { width: 3px; background: var(--accent); border-radius: 2px; height: 6px; transition: height .15s; }
-  .wave.live i { animation: wv .9s ease-in-out infinite; }
-  .wave.live i:nth-child(2) { animation-delay: .12s; } .wave.live i:nth-child(3) { animation-delay: .24s; }
-  .wave.live i:nth-child(4) { animation-delay: .36s; } .wave.live i:nth-child(5) { animation-delay: .48s; }
-  @keyframes wv { 0%,100% { height: 5px; } 50% { height: 16px; } }
-  .mic-big {
-    width: 110px; height: 110px; border-radius: 50%; border: 0; cursor: pointer;
-    background: radial-gradient(circle at 32% 30%, #4aa8ff, #0a84ff 60%, #0060df);
-    color: #fff; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 14px 44px rgba(41, 151, 255, .4);
-    transition: transform .25s var(--ease), box-shadow .25s;
-    margin: 0 auto;
-  }
-  .mic-big:hover { transform: scale(1.05); }
-  .mic-big.listening { background: radial-gradient(circle at 32% 30%, #ff7a7a, #ef4444 60%, #dc2626); box-shadow: 0 0 0 10px rgba(239,68,68,.15), 0 14px 44px rgba(239,68,68,.4); animation: micpulse 1.6s infinite; }
-  @keyframes micpulse { 0%,100% { box-shadow: 0 0 0 8px rgba(239,68,68,.12), 0 14px 44px rgba(239,68,68,.4); } 50% { box-shadow: 0 0 0 18px rgba(239,68,68,.05), 0 14px 44px rgba(239,68,68,.4); } }
-  .mic-hint { text-align: center; color: var(--text-2); font-size: 13px; margin-top: 14px; }
-  .textrow { display: flex; gap: 10px; margin-top: 18px; }
-  .textrow input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg-raise); color: var(--text); font: inherit; font-size: 14.5px; }
-  .textrow input:focus { outline: none; border-color: var(--accent); }
-  .slots { display: flex; flex-direction: column; gap: 10px; }
-  .slot { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; }
-  .slot b { font-weight: 600; color: var(--text); }
-  .slot .lab { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
-  .slot.filled { border-color: rgba(48, 209, 88, .4); }
-  .slot.filled .lab { color: #30d158; }
-  .endnote { margin-top: 18px; background: rgba(48, 209, 88, .08); border: 1px solid rgba(48, 209, 88, .35); color: #4ade80; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; display: none; }
-  .endnote.show { display: block; }
-  .voice-box { margin-top: 14px; background: var(--bg-raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .vb-row { display: flex; align-items: center; }
-  .vb-title { font-size: 12px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
-  .vb-dot { width: 8px; height: 8px; border-radius: 50%; background: #8e8e93; display: inline-block; }
-  .vb-dot.sys { background: #ff9f0a; } .vb-dot.kokoro { background: #30d158; box-shadow: 0 0 8px rgba(48,209,88,.6); }
-  .vb-dot.loading { background: #2997ff; animation: vbload 1s ease-in-out infinite alternate; }
-  @keyframes vbload { from { opacity: .4; } to { opacity: 1; } }
-  .vb-progress { margin-top: 8px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .vb-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #2997ff, #64d2ff); transition: width .3s; }
-  .vb-select { flex: 1; background: var(--bg-card); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
-  .vb-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg-card); color: var(--text); cursor: pointer; }
-  .vb-btn:hover { border-color: var(--accent); }
-  @media (max-width: 900px) { .call-grid { grid-template-columns: minmax(0, 1fr); } }
-  .ptt-modes { display: flex; gap: 8px; justify-content: center; margin: 18px 0 0; }
-  .ptt-pill { border: 1px solid var(--line-strong); background: var(--bg-raise); color: var(--text-2); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .ptt-pill.on { border-color: var(--accent); color: var(--accent); background: rgba(41, 151, 255, .1); }
-  #micBtn { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .mic-big.dograh { background: radial-gradient(circle at 32% 30%, #34d399, #10b981 60%, #059669); box-shadow: 0 0 0 8px rgba(16,185,129,.14), 0 14px 44px rgba(16,185,129,.35); }
-  .mic-big.dograh svg { opacity: .92; }
-  /* the widget's own floating pill duplicates this page's controls — hide it here; */
-  /* the Free-line box below is the single start/end surface */
-  #dograh-widget-root { display: none !important; }
-</style>
-  <meta property="og:title" content="SecondShift — business automations that work after close">
-  <meta property="og:description" content="Test real automations live, then hire them. Built by Rishi Raj Singh.">
-  <meta property="og:image" content="https://www.secondshift.space/logo.png">
-<meta property="og:url" content="https://www.secondshift.space/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Talk to Sam, the SecondShift voice agent. Try a question about automations, pricing, or how an agent could help your business.">
+  <meta name="theme-color" content="#f5f4f8">
+  <title>Voice Lab | SecondShift</title>
+  <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/voice.css">
+  <script src="/voice-demo.js" defer></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <nav aria-label="Main navigation">
+      <a class="work-link" href="/automations.html">Our work</a>
+      <a class="header-cta" href="/deal.html?auto=voice-agent">Let’s talk <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
 
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="/" class="nav-logo">
-      <img src="/logo.png" alt="SecondShift" style="height:20px;width:auto;display:block">
-    </a>
-    <div class="nav-links">
-      <a href="/index.html">Home</a>
-      <a href="/automations.html">The Crew</a>
-      <a href="/test-drive.html">Test Drive</a>
-      <a href="/deal.html" class="nav-cta">Hire the Shift</a>
-    </div>
-  </div>
-</nav>
+  <main class="page" id="main">
+    <header class="page-intro">
+      <p class="eyebrow">SecondShift Voice Lab</p>
+      <h1>Talk to Sam.</h1>
+      <p class="intro-copy">Try a real conversation with our AI voice agent. Pick a question below or ask your own.</p>
+    </header>
 
-<div class="call-wrap">
-  <span class="eyebrow">The Voice · Live Call</span>
-  <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:8px">Talk to the <span class="text-gradient">voice agent.</span></h1>
-  <p class="lead" style="max-width:620px;margin-bottom:34px">This is a real call with the real agent — speak or type, it listens, books, and answers. Everything runs free: your browser does the hearing and speaking, the agent brain runs on this site.</p>
-
-  <div class="call-grid">
-    <div class="call-panel">
-      <div class="cl-status">
-        <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></div>
-        <span id="statusText">Ready — tap the mic and just talk</span>
-      </div>
-      <div class="call-log" id="callLog"></div>
-      <div class="ptt-modes">
-        <button type="button" class="ptt-pill" data-mode="ptt">🖐 Hold to talk</button>
-        <button type="button" class="ptt-pill" data-mode="open">📡 Open mic</button>
-      </div>
-      <button class="mic-big" id="micBtn" aria-label="Start talking" title="Tap to talk">
-        <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
-          <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
-          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <path d="M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </button>
-      <p class="mic-hint" id="micHint">or type below — both work the same</p>
-      <div class="textrow">
-        <input id="textInput" placeholder="e.g. I need a brake service tomorrow at 3pm" autocomplete="off">
-        <button class="btn btn-primary" id="sendBtn">Send</button>
-      </div>
-    </div>
-
-    <div>
-      <div class="call-panel" style="padding:26px">
-        <h3 style="font-size:1rem;margin-bottom:14px">Booking details</h3>
-        <div class="slots">
-          <div class="slot" id="slotService"><span class="lab">Service</span><b>—</b></div>
-          <div class="slot" id="slotWhen"><span class="lab">When</span><b>—</b></div>
-          <div class="slot" id="slotName"><span class="lab">Name</span><b>—</b></div>
-          <div class="slot" id="slotPhone"><span class="lab">Phone</span><b>—</b></div>
+    <div class="voice-grid">
+      <section class="voice-console" aria-labelledby="live-heading" data-state="idle">
+        <div class="console-top">
+          <span id="live-heading">SecondShift assistant</span>
+          <span class="line-state" id="line-state"><span aria-hidden="true"></span><span id="line-label">Ready to try</span></span>
         </div>
-        <div class="endnote" id="endNote">🎉 <b>Booked!</b> This appointment is now in the owner dashboard — that's exactly what your customers will experience.</div>
-        <div class="voice-box">
-          <div class="vb-row" style="justify-content:space-between">
-            <span class="vb-title"><span id="vbDot" class="vb-dot"></span> <span id="vbLabel">Voice: browser voice</span></span>
-            <label style="display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--text-2);cursor:pointer" title="Loads a small neural voice into this page once. Off by default so nothing heavy downloads on its own.">
-              <input type="checkbox" id="vbNatural" style="accent-color:#2997ff"> Natural voice
+
+        <div class="call-art" aria-hidden="true">
+          <div class="call-orb">
+            <div class="signal"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="call-actions">
+          <button id="live-start" type="button" class="primary">Call Sam <span aria-hidden="true">↗</span></button>
+          <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
+          <p id="live-status" role="status">Uses your microphone during the call. Please use sample details.</p>
+        </div>
+        <div id="dograh-inline-container"></div>
+      </section>
+
+      <section class="scenario-panel" aria-labelledby="scenarios-heading">
+        <fieldset>
+          <legend id="scenarios-heading">Try a conversation</legend>
+          <div class="scenario-list">
+            <label class="scenario">
+              <input type="radio" name="scenario" value="overview" checked data-prompt="What kinds of tasks can SecondShift automate?">
+              <span class="scenario-content"><strong>Explore automations</strong><span>Find out what SecondShift can build.</span></span>
+            </label>
+            <label class="scenario">
+              <input type="radio" name="scenario" value="missed-calls" data-prompt="Can a voice agent answer missed calls after we close?">
+              <span class="scenario-content"><strong>Handle missed calls</strong><span>Ask how an agent could help after hours.</span></span>
+            </label>
+            <label class="scenario">
+              <input type="radio" name="scenario" value="pricing" data-prompt="What affects the price of a custom voice agent?">
+              <span class="scenario-content"><strong>Ask about pricing</strong><span>Find out what goes into a quote.</span></span>
+            </label>
+            <label class="scenario">
+              <input type="radio" name="scenario" value="next-steps" data-prompt="What would you need from me to get started?">
+              <span class="scenario-content"><strong>Plan a project</strong><span>Talk through the first steps for your business.</span></span>
             </label>
           </div>
-          <div id="vbProgress" class="vb-progress hidden"><div class="vb-bar" id="vbBar"></div></div>
-          <div class="vb-row" style="gap:8px;margin-top:8px">
-            <select id="vbVoice" class="vb-select" title="Agent voice"></select>
-            <button id="vbPreview" class="vb-btn" title="Hear this voice">▶</button>
-          </div>
-          <div class="vb-row" style="gap:8px;margin-top:8px;align-items:center">
-            <span class="vb-title" style="opacity:.7">Speed</span>
-            <input type="range" id="vbRate" min="0.8" max="1.25" step="0.05" value="1" style="flex:1;accent-color:#2997ff">
-            <span id="vbRateVal" class="vb-title" style="width:32px;text-align:right">1×</span>
-          </div>
+        </fieldset>
+
+        <div class="suggestion">
+          <p class="suggestion-label">Try saying</p>
+          <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“What kinds of tasks can SecondShift automate?”</p>
         </div>
-        <div class="voice-box" id="dograhBox" style="border-color:rgba(16,185,129,.35)">
-          <div class="vb-row" style="justify-content:space-between">
-            <span class="vb-title"><span id="dograhDot" class="vb-dot"></span> <span id="dograhLabel">Free line · not configured</span></span>
+      </section>
+    </div>
+
+    <div class="voice-options-panel">
+      <details class="extra" id="text-demo">
+        <summary><span>Try the sample receptionist in text</span></summary>
+        <section class="voice-card" aria-labelledby="demo-heading">
+          <h2 id="demo-heading">Sample auto shop</h2>
+          <p>Ask about opening hours or try making a demo appointment with fictional details.</p>
+          <div id="voice-log" class="conversation" role="log" aria-label="Demo conversation">
+            <p class="voice-placeholder">Try “When are you open?” or “I’d like to book an oil change.”</p>
           </div>
-          <p class="dim" id="dograhHint" style="font-size:11.5px;margin:8px 0 0;line-height:1.55">Free &amp; unlimited: the call runs to <b>our own voice server</b> — no per-minute billing, nothing third-party. If it's warming up, it usually comes back on its own in a few minutes — or use the pro line below.</p>
-          <div class="vb-row" style="gap:8px;margin-top:10px">
-            <button id="dograhStart" class="btn btn-primary btn-sm" style="flex:1;display:none">🎙 Talk on the free line</button>
-            <button id="dograhEnd" class="btn btn-ghost btn-sm" style="flex:1;display:none">Hang up</button>
-          </div>
+          <form id="voice-form">
+            <label for="voice-text" class="visually-hidden">Your message</label>
+            <div class="voice-compose">
+              <input id="voice-text" maxlength="500" required placeholder="Type a message…" autocomplete="off">
+              <button class="primary" type="submit">Send</button>
+            </div>
+            <div class="voice-options">
+              <button id="demo-mic" type="button" hidden>Use microphone</button>
+              <label id="read-option" hidden><input id="read-replies" type="checkbox"> Read replies aloud</label>
+              <button id="demo-reset" type="button" hidden>Start over</button>
+            </div>
+          </form>
+          <p id="demo-status" role="status"></p>
+          <noscript><p>Enable JavaScript to use the voice demo.</p></noscript>
+        </section>
+      </details>
+      <details class="extra" id="backup-line">
+        <summary><span>Other ways to call</span></summary>
+        <div class="voice-card">
+          <h2>Backup voice line</h2>
+          <p>Talk to the same sample auto shop you can try in text.</p>
+          <button id="backup-start" type="button" class="primary">Start backup call</button>
+          <button id="backup-end" type="button" hidden>Hang up backup call</button>
+          <p id="backup-status" role="status"></p>
         </div>
-        <div class="voice-box" id="vapiBox" style="border-color:rgba(41,151,255,.35)">
-          <div class="vb-row" style="justify-content:space-between">
-            <span class="vb-title"><span id="vapiDot" class="vb-dot"></span> <span id="vapiLabel">Pro line · not configured</span></span>
-          </div>
-          <p class="dim" id="vapiHint" style="font-size:11.5px;margin:8px 0 0;line-height:1.55">Upgrade path: the pro line adds production-grade speech recognition, interruption handling and a real phone number — while <b>this server's brain</b> still does the booking.</p>
-        <div class="vb-row" style="gap:8px;margin-top:10px">
-          <button id="vapiStart" class="btn btn-primary btn-sm" style="flex:1;display:none">📞 Call on the pro line</button>
-          <button id="vapiEnd" class="btn btn-ghost btn-sm" style="flex:1;display:none">Hang up</button>
-        </div>
-        </div>
-      </div>
-        <p class="dim" style="font-size:11.5px;margin-top:16px;text-align:center;line-height:1.6">100% free stack: browser speech recognition · our own agent brain · <b>our own neural voice</b> — no per-minute billing, nothing third-party listening in.</p>
+      </details>
     </div>
-  </div>
-</div>
 
-<footer class="footer">
-  <div class="footer-inner">
-    <div style="max-width:300px">
-      <div class="nav-logo" style="margin-bottom:12px">
-        <img src="/logo.png" alt="SecondShift" style="height:22px;width:auto;display:block">
-      </div>
-      <p class="dim" style="font-size:13px">Watch the shift work. Then hire it.</p>
-    </div>
-    <div>
-      <h5>Explore</h5>
-      <a href="/index.html">Home</a>
-      <a href="/automations.html">The crew</a>
-      <a href="/process.html">Process</a>
-    </div>
-    <div>
-      <h5>Business</h5>
-      <a href="/deal.html">Hire the shift</a>
-      <a href="/rishi.html">About Rishi</a>
-      <a href="/admin.html">Owner login</a>
-    </div>
-  </div>
-  <div class="footer-bottom">© 2026 SecondShift · Built and operated by Rishi Raj Singh</div>
-</footer>
-
-<script src="/script.js"></script>
-<script src="/scroll.js"></script>
-<script src="/tts.js"></script>
-<script src="/ss-strobi.js" data-voice="1" data-tour="1"></script>
-<script>
-(function () {
-  const $ = (id) => document.getElementById(id);
-  let callId = null;
-  let busy = false;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recog = null;
-  let listening = false;
-
-  const log = $('callLog');
-  const TTS = window.SecondShiftVoice;
-
-  // ── voice quality panel ──
-  const voiceSel = $('vbVoice');
-  for (const [id, v] of Object.entries(TTS.VOICES)) {
-    const o = document.createElement('option');
-    o.value = id; o.textContent = v.label;
-    voiceSel.appendChild(o);
-  }
-  voiceSel.value = TTS.state.voice;
-  voiceSel.addEventListener('change', () => TTS.setVoice(voiceSel.value));
-
-  // natural voice is opt-in: the model downloads only when this is switched on
-  $('vbNatural').checked = TTS.state.mode === 'kokoro';
-  $('vbNatural').addEventListener('change', (e) => {
-    TTS.setMode(e.target.checked ? 'kokoro' : 'system');
-    if (e.target.checked) TTS.warm();
-  });
-  $('vbRate').value = TTS.state.rate;
-  $('vbRateVal').textContent = TTS.state.rate + '×';
-  $('vbRate').addEventListener('input', (e) => { TTS.setRate(e.target.value); $('vbRateVal').textContent = (+e.target.value).toFixed(2).replace(/0$/, '') + '×'; });
-  $('vbPreview').addEventListener('click', () => { TTS.stop(); TTS.speak('Hi, this is your receptionist. I never take a day off.'); });
-  TTS.onChange((s) => {
-    const dot = $('vbDot'), label = $('vbLabel'), prog = $('vbProgress'), bar = $('vbBar');
-    if (s.failed || s.mode === 'system') { dot.className = 'vb-dot sys'; label.textContent = 'Voice: browser voice'; }
-    else if (s.ready) { dot.className = 'vb-dot kokoro'; label.textContent = 'Voice: natural neural · ready'; prog.classList.add('hidden'); }
-    else if (s.loading) {
-      dot.className = 'vb-dot loading';
-      label.textContent = 'Loading natural voice · ' + Math.round((s.progress || 0) * 100) + '%';
-      prog.classList.remove('hidden'); bar.style.width = Math.round((s.progress || 0) * 100) + '%';
-    } else { dot.className = 'vb-dot'; label.textContent = 'Voice: natural voice (switched on — click ▶)'; }
-  });
-
-  function addLine(role, text) {
-    const d = document.createElement('div');
-    d.className = 'cl-line ' + (role === 'agent' ? 'cl-agent' : 'cl-caller');
-    d.innerHTML = `<div class="cl-who">${role === 'agent' ? 'The Voice' : 'You'}</div>${text.replace(/</g,'&lt;')}`;
-    log.appendChild(d);
-    log.scrollTop = log.scrollHeight;
-  }
-  function setStatus(txt, listeningNow) {
-    $('statusText').textContent = txt;
-    $('wave').classList.toggle('live', !!listeningNow);
-    $('micBtn').classList.toggle('listening', !!listeningNow);
-  }
-  function speak(text) { TTS.speak(text); }
-
-  function updateSlots(slots) {
-    const map = { service: 'slotService', when: 'slotWhen', name: 'slotName', phone: 'slotPhone' };
-    for (const k in map) {
-      const el = $(map[k]);
-      const val = slots[k];
-      if (val) {
-        el.classList.add('filled');
-        el.querySelector('b').textContent = k === 'when'
-          ? new Date(val).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-          : (k === 'phone' ? val.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : val);
-      }
-    }
-  }
-
-  async function startCall() {
-    const res = await fetch('/api/voice/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'web' }) });
-    const j = await res.json();
-    callId = j.callId;
-    addLine('agent', j.reply);
-    // greeting stays as TEXT only — a voice that starts talking the moment
-    // someone opens the page is jarring (and unwelcome in client demos).
-    // Voice replies still play once a conversation is actually underway.
-    setStatus('Listening — book something!', false);
-  }
-
-  async function send(text) {
-    if (!text || !callId || busy) return;
-    busy = true;
-    addLine('caller', text);
-    setStatus('The Voice is thinking…', false);
-    $('textInput').value = '';
-    try {
-      const res = await fetch('/api/voice/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ callId, text }) });
-      const j = await res.json();
-      if (j.ok) {
-        addLine('agent', j.reply);
-        speak(j.reply);
-        // re-pull slots from server not needed; approximate from reply flow via /calls
-        const calls = await fetch('/api/voice/calls').then(r => r.json()).catch(() => null);
-        // admin-only; ignore failures — slots update comes from turn response below
-      }
-    } catch (e) { setStatus('Connection hiccup — try again', false); }
-    busy = false;
-    setStatus(listening ? 'Listening…' : (voiceMode === 'ptt' ? 'Hold the mic to keep talking' : 'Tap the mic to keep talking'), listening);
-  }
-
-  // simplified slot sync: parse from session via a light endpoint
-  window._voiceSyncSlots = async function () {
-    try {
-      const res = await fetch('/api/voice/session/' + callId);
-      if (res.ok) { const j = await res.json(); updateSlots(j.session.slots); if (j.session.done) $('endNote').classList.add('show'); }
-    } catch (e) {}
-  };
-
-  // ── mic: an open phone line ─────────────────────────────────────────
-  // Continuous listening: stays on until you tap it again, auto-restarts
-  // if the browser ends the session, pauses while the agent speaks (so it
-  // never hears itself), and explains exactly what happened if blocked.
-  let micSession = false;   // user wants the line open
-  let finalBuf = '';
-  let gotAnyAudio = false;
-  let submitTimer = null, restartTimer = null, watchdog = null;
-
-  function micHintDefault() { $('micHint').textContent = voiceMode === 'ptt' ? 'hold the mic and speak — release to send' : 'or type below — both work the same'; }
-  function micError(msg) {
-    $('micHint').innerHTML = '<span style="color:#ff6b6b">' + msg + '</span>';
-    setStatus('Mic problem — see the note below', false);
-  }
-  function updateMicVisual() {
-    $('micBtn').classList.toggle('listening', micSession || pttActive);
-    $('wave').classList.toggle('live', listening);
-  }
-
-  function startRecognition() {
-    if (!SR || !micSession || listening) return;
-    if (TTS.state.speaking) {
-      // agent still talking — the caller tapped to talk: barge in, retry shortly
-      TTS.stop();
-      clearTimeout(restartTimer);
-      restartTimer = setTimeout(startRecognition, 250);
-      return;
-    }
-    clearTimeout(restartTimer);
-    recog = new SR();
-    recog.lang = 'en-US';
-    recog.interimResults = true;   // live text as you speak
-    recog.continuous = true;       // stay on between phrases
-    recog.onstart = () => {
-      listening = true;
-      gotAnyAudio = false;
-      clearTimeout(watchdog);
-      updateMicVisual();
-      setStatus('Line open — just talk naturally', true);
-    };
-    recog.onresult = (e) => {
-      netErrCount = 0; // speech worked — clear any network-failure streak
-      gotAnyAudio = true;
-      let interim = '', final = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) final += t; else interim += t;
-      }
-      if (interim) $('micHint').textContent = '🎙 ' + interim + '…';
-      if (final) {
-        finalBuf += final + ' ';
-        $('micHint').textContent = '🎙 ' + finalBuf.trim();
-        scheduleSubmit();
-      }
-    };
-    let netErrCount = 0, lastNetErrAt = 0;
-    recog.onerror = (e) => {
-      const err = e && e.error;
-      if (err === 'not-allowed' || err === 'service-not-allowed') {
-        micSession = false; updateMicVisual();
-        micError('Mic blocked by the browser. Click the lock/🔒 icon in the address bar → Site settings → Microphone → Allow, then tap the mic again.');
-      } else if (err === 'audio-capture') {
-        micSession = false; updateMicVisual();
-        micError('No microphone detected. Plug one in (or unplug/replug USB mics), or just type below.');
-      } else if (err === 'network') {
-        const now = Date.now();
-        netErrCount = (now - lastNetErrAt < 30000) ? netErrCount + 1 : 1;
-        lastNetErrAt = now;
-        if (netErrCount >= 2) {
-          // the speech backend is unreachable for THIS browser — retrying is pointless.
-          micSession = false; clearTimeout(restartTimer); updateMicVisual();
-          const isBrave = !!(navigator.brave && navigator.brave.isBrave);
-          micError(isBrave
-            ? '🦁 Brave blocks the speech service voice input depends on (Google\u2019s speech API). Options: use Chrome/Edge for the free mic · turn off Brave Shields for this site (lion icon 🦁 → Shields down) and tap the mic again · just type below · or use the PRO LINE (right panel) — it works in Brave and sounds better.'
-            : 'Speech service unreachable after several tries — check your internet, tap the mic to retry, just type below, or use the PRO LINE (right panel).');
-        } else {
-          micError('Speech service hiccup — reconnecting…');
-          // onend will auto-restart once more; a second failure stops the line
-        }
-      }
-      // no-speech / aborted: normal, onend auto-restarts
-    };
-    recog.onend = () => {
-      listening = false;
-      updateMicVisual();
-      if (micSession) restartTimer = setTimeout(startRecognition, 300); // keep the line open
-      else setStatus('Mic off — tap to talk again', false);
-    };
-    try { recog.start(); } catch (e) { /* start called twice — ignore */ }
-  }
-
-  // end-of-utterance: submit ~0.8s after the last final result
-  function scheduleSubmit() {
-    clearTimeout(submitTimer);
-    submitTimer = setTimeout(async () => {
-      const text = finalBuf.trim();
-      finalBuf = '';
-      micHintDefault();
-      if (!text) return;
-      if (busy) { // agent still replying — retry shortly
-        setTimeout(() => { finalBuf = text; scheduleSubmit(); }, 600);
-        return;
-      }
-      TTS.stop(); // barge-in: agent always yields to the caller
-      await send(text);
-      syncSlots();
-    }, 800);
-  }
-
-  // while the agent speaks, pause the mic so it can't hear itself;
-  // resume when the reply finishes
-  TTS.onChange((s) => {
-    if (s.speaking && micSession && listening) { try { recog && recog.stop(); } catch (e) {} }
-    else if (!s.speaking && micSession && !listening) startRecognition();
-  });
-
-  $('micBtn').addEventListener('click', async () => {
-    if (voiceMode === 'ptt') return; // hold-to-talk owns the button (see push-to-talk section)
-    if (!SR) {
-      micError('This browser has no speech recognition. Use Chrome or Edge — or type below, it works identically.');
-      return;
-    }
-    if (!micSession) {
-      // pre-check permission so blocked mics explain themselves instantly
-      try {
-        if (navigator.permissions && navigator.permissions.query) {
-          const p = await navigator.permissions.query({ name: 'microphone' });
-          if (p.state === 'denied') {
-            micError('Mic is blocked for this site. Click the lock/🔒 icon in the address bar → Site settings → Microphone → Allow, then tap the mic again.');
-            return;
-          }
-        }
-      } catch (e) { /* Safari/older browsers: rely on the onerror path */ }
-      // no-audio watchdog: some setups hang silently instead of erroring
-      clearTimeout(watchdog);
-      watchdog = setTimeout(() => {
-        if (micSession && !listening && !gotAnyAudio) {
-          micError('No audio reaching the agent yet. If a mic icon appeared in the address bar, approve it; check the right mic is selected (Windows Settings → Sound), then tap the mic again.');
-        }
-      }, 6000);
-    } else {
-      clearTimeout(watchdog);
-    }
-    micSession = !micSession;
-    if (micSession) {
-      TTS.stop();               // never compete with the greeting
-      $('micHint').textContent = '🎙 Line open — just talk. Tap the mic again to hang up.';
-      startRecognition();
-      updateMicVisual();
-    } else {
-      clearTimeout(restartTimer);
-      clearTimeout(submitTimer);
-      try { recog && recog.stop(); } catch (e) {}
-      updateMicVisual();
-      micHintDefault();
-      setStatus('Tap the mic to keep talking', false);
-    }
-  });
-
-  async function syncSlots() {
-    try {
-      const res = await fetch('/api/voice/session/' + callId);
-      if (res.ok) { const j = await res.json(); updateSlots(j.session.slots); if (j.session.done) $('endNote').classList.add('show'); }
-    } catch (e) {}
-  }
-
-  $('sendBtn').addEventListener('click', () => { send($('textInput').value.trim()); setTimeout(syncSlots, 600); });
-  $('textInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { send($('textInput').value.trim()); setTimeout(syncSlots, 600); } });
-
-  // ── Vapi pro line (optional upgrade — works when server env is set) ──
-  // Vapi/Daily error events nest objects inside objects (an error's .message can
-  // itself be an object) — printing one raw gives "[object Object]". Coerce every
-  // candidate to a real string and always leave a readable breadcrumb.
-  function fmtErr(e) {
-    if (!e) return 'unknown error';
-    if (typeof e === 'string') return e;
-    const str = (x) => (typeof x === 'string' && x) || (typeof x === 'number' ? String(x) : '');
-    // Vapi/Daily nest the payload 2-3 levels deep (e.error.message.errorMsg …) —
-    // walk the common keys until a real string falls out.
-    const dig = (o, depth) => {
-      if (!o || typeof o !== 'object' || depth > 2) return '';
-      return str(o.errorMsg) || str(o.message) || str(o.errorMessage) || str(o.msg) || str(o.description) || str(o.reason)
-        || dig(o.message, depth + 1) || dig(o.error, depth + 1);
-    };
-    let msg = str(e.errorMsg) || str(e.message) || dig(e, 0);
-    if (!msg) { try { msg = JSON.stringify(e).slice(0, 160); } catch (x) {} }
-    if (!msg || msg === '{}' || msg === '[]') msg = (e.type || e.stage || 'error') + ' — no detail (check Render logs)';
-    return (e.type && e.type !== 'error' ? '[' + e.type + '] ' : '') + msg;
-  }
-  let vapi = null;
-  let vapiActive = false;
-  const vapiDot = $('vapiDot'), vapiLabel = $('vapiLabel'), vapiHint = $('vapiHint');
-  function vapiState(dot, label, showStart, showEnd) {
-    vapiDot.className = 'vb-dot' + (dot ? ' ' + dot : '');
-    vapiLabel.textContent = label;
-    $('vapiStart').style.display = showStart ? '' : 'none';
-    $('vapiEnd').style.display = showEnd ? '' : 'none';
-  }
-  fetch('/api/vapi/config').then(r => r.json()).then((cfg) => {
-    if (!cfg.configured) return; // stays gray with the hint
-    vapiHint.innerHTML = 'Pro line ready — production speech recognition, interruption handling and an optional real phone number, while <b>this server\'s brain</b> does the booking. <span style="opacity:.5">build v5</span>';
-    vapiState('', 'Pro line · ready', true, false);
-        $('vapiStart').addEventListener('click', async () => {
-          try {
-            // pre-flight: confirm the browser hands us real mic audio before dialing
-            // (a denied or silent mic otherwise becomes a call that can't hear you)
-            let probe;
-            try {
-              probe = await navigator.mediaDevices.getUserMedia({ audio: true });
-            } catch (e) {
-              vapiState('sys', 'Pro line: mic blocked', true, false);
-              addLine('agent', '⚠️ Mic permission denied — the pro line needs it. Allow the mic (address-bar 🔒 or the browser popup) and tap the button again.');
-              return;
-            }
-            try {
-              const ac = new AudioContext();
-              const an = ac.createAnalyser(); an.fftSize = 256;
-              ac.createMediaStreamSource(probe).connect(an);
-              const buf = new Float32Array(an.fftSize);
-              let peak = 0;
-              for (let i = 0; i < 25; i++) {
-                an.getFloatTimeDomainData(buf);
-                for (let j = 0; j < buf.length; j++) peak = Math.max(peak, Math.abs(buf[j]));
-                await new Promise(r => setTimeout(r, 40));
-              }
-              ac.close();
-              if (peak < 0.001) addLine('agent', 'ℹ️ Mic check heard nothing — if the agent can\'t hear you later, check Settings → Sound → Input.');
-            } catch (e) { /* analyser unsupported — skip the level check */ }
-            probe.getTracks().forEach(t => t.stop());
-
-            vapiState('loading', 'Pro line: connecting…', false, false);
-            if (!window.vapiSDKClass) {
-              // pin the version — @latest shifted its export shape before (2.7.1 is the current known-good)
-              const mod = await import('https://cdn.jsdelivr.net/npm/@vapi-ai/web@2.7.1/+esm');
-              // jsdelivr's +esm wrapper shifts exports between versions — resolve the
-              // constructor from every known shape instead of trusting .default
-              const cands = [mod.default && (mod.default.default || mod.default), mod.Vapi, mod.vapiSDKClass, mod.VapiClient, mod.web];
-              const cls = cands.find((c) => typeof c === 'function');
-              if (!cls) {
-                console.log('[vapi] module exports:', Object.keys(mod), 'default keys:', mod.default && Object.keys(mod.default));
-                throw new Error('SDK loaded but no constructor found — see console for exports');
-              }
-              window.vapiSDKClass = cls;
-            }
-            vapi = new window.vapiSDKClass(cfg.publicKey);
-            window.__vapi = vapi; // console debugging
-            // ground truth: did Vapi actually reach OUR brain during this call?
-            // (/api/vapi/ping counts every /vapi/chat/completions hit server-side)
-            const brainPing = () => fetch('/api/vapi/ping').then(r => r.json()).catch(() => null);
-            let brainTurnsAtStart = null;
-            let lastFinal = { role: '', text: '' };
-            let speechSeen = false;
-            vapi.on('call-start', () => {
-              vapiActive = true;
-              // the free mic and the pro mic must never listen at once — close the open line
-              if (micSession) {
-                micSession = false;
-                clearTimeout(restartTimer); clearTimeout(submitTimer);
-                try { recog && recog.stop(); } catch (e) {}
-                updateMicVisual();
-              }
-              // hold-to-talk mode: the pro line starts muted — the mic button opens it
-              if (voiceMode === 'ptt') { try { vapi.setMuted(true); } catch (e) {} }
-              addLine('agent', '— pro line connected —'); vapiState('kokoro', 'Pro line: LIVE', false, true);
-              setStatus(voiceMode === 'ptt' ? 'Pro line live — hold the mic to talk' : 'Pro line live — just talk', voiceMode !== 'ptt');
-              brainPing().then(p => { if (p) brainTurnsAtStart = p.bridgeHits; });
-              // audibility probe: if the caller can't hear this beep, it's the phone's
-              // media volume (silent mode), not the agent.
-              try {
-                const bc = new (window.AudioContext || window.webkitAudioContext)();
-                const o = bc.createOscillator(), gn = bc.createGain();
-                o.frequency.value = 880; gn.gain.value = 0.18;
-                o.connect(gn); gn.connect(bc.destination);
-                o.start();
-                gn.gain.exponentialRampToValueAtTime(0.0001, bc.currentTime + 0.45);
-                o.stop(bc.currentTime + 0.5);
-                setTimeout(() => bc.close(), 800);
-              } catch (e) {}
-              // if the assistant never starts speaking, the usual cause is phone media volume
-              setTimeout(() => { if (vapiActive && !speechSeen) addLine('agent', '— no assistant audio yet? Turn your phone media volume all the way up — this call plays through the speaker —'); }, 8000);
-            });
-            vapi.on('call-end', () => {
-              vapiActive = false; vapiState('', 'Pro line: ended', true, false); setStatus('Call ended', false);
-              brainPing().then(p => {
-                if (!p) return;
-                const delta = p.bridgeHits - (brainTurnsAtStart == null ? p.bridgeHits : brainTurnsAtStart);
-                if (delta > 0) addLine('agent', '— ✔ brain replied ' + delta + ' time(s) during this call —');
-                else addLine('agent', '— ⚠️ the call didn\'t reach the booking brain — try the free line or retry in a minute —');
-              });
-            });
-            vapi.on('speech-start', () => { speechSeen = true; vapiState('kokoro', 'Pro line: LIVE · speaking', false, true); });
-            vapi.on('speech-end', () => { if (vapiActive) vapiState('kokoro', 'Pro line: LIVE', false, true); });
-            vapi.on('error', (e) => { vapiActive = false; vapiState('sys', 'Pro line: error', true, false); addLine('agent', '⚠️ Pro line error — the call was dropped. Try again in a moment.'); });
-            vapi.on('message', (m) => {
-              if (m.type === 'transcript' && m.transcriptType === 'final') {
-                const role = m.role === 'assistant' ? 'agent' : 'caller';
-                // Vapi can emit the same final transcript twice — skip exact consecutive repeats
-                if (lastFinal.role === role && lastFinal.text === m.transcript) return;
-                lastFinal = { role, text: m.transcript };
-                addLine(role, m.transcript);
-                if (role === 'caller') syncSlots();
-              }
-            });
-            // NOTE: do NOT pass per-call voice overrides here. Tested live: a merged-voice
-            // override stops the model from ever receiving turns — the greeting plays, the
-            // caller is transcribed, but no LLM reply is generated. The voice belongs on
-            // the saved assistant config in the Vapi dashboard.
-            await vapi.start(cfg.assistantId);
-      } catch (e) {
-        vapiState('sys', 'Pro line: failed', true, false);
-        addLine('agent', '⚠️ The pro line didn\'t connect — try again in a moment, or use the free line.');
-      }
-    });
-    $('vapiEnd').addEventListener('click', () => { try { vapi && vapi.stop(); } catch (e) {} });
-  }).catch(() => {});
-
-  // ── Dograh free line (self-hosted, zero per-minute cost) ───────────
-  // The widget manages its own WebRTC mic and turn detection, so hold-to-talk
-  // and the pills don't apply here — it's always open-mic while connected.
-  // Ground truth for lifecycle is the floating pill's label (Dograh cycles it
-  // through Connecting… / End Call / Retry). The current widget build exposes
-  // onMessage only for CHAT widgets — voice transcripts aren't surfaced to the
-  // page yet (they still land in Dograh → Agent Runs), so the mirror below is
-  // future-proofing that stays silent today.
-  let dograhActive = false;
-  let dograhPoll = null;
-  let dograhConnectAt = 0;
-  let dograhSlowWarned = false;
-  // ── live transcript tap for the Dograh free line ──────────────
-  // The widget's voice pipeline streams realtime frames over its signaling
-  // WebSocket (types from RealtimeFeedbackType: rtf-user-transcription with
-  // payload.final, rtf-bot-text) but its page callbacks only cover text-chat
-  // mode — so we tap the socket ourselves: patch window.WebSocket while the
-  // widget boots, catch the /ws/public/signaling/ socket, mirror transcript
-  // frames into the call log, and restore after the socket closes.
-  let dograhTap = { active: false, sockets: new Set(), origWS: null, patchCount: 0 };
-  function dograhHandleFrame(msg) {
-    if (!msg || msg.type !== 'rtf-user-transcription' && msg.type !== 'rtf-bot-text') return;
-    const p = msg.payload || {};
-    const text = String(p.text || '').trim();
-    if (!text || text.length > 400) return;
-    if (msg.type === 'rtf-user-transcription' && p.final === false) return; // interim — wait for final
-    if (/metric|rtf-|secondshift\.space/.test(text)) return; // widget chatter, never conversation
-    const isUser = msg.type === 'rtf-user-transcription';
-    const key = (isUser ? 'u' : 'a') + '|' + text.slice(0, 120).toLowerCase();
-    const now = Date.now();
-    if (dograhTap.lastKey === key && now - dograhTap.lastAt < 3000) return;
-    dograhTap.lastKey = key; dograhTap.lastAt = now;
-    dograhStream(isUser ? 'caller' : 'agent', text);
-  }
-  // The bot streams text word-by-word (rtf chunks), so chunks aggregate into
-  // one bubble per utterance: appended live, finalized after a 1.6s speech gap.
-  dograhTap.buf = { role: null, el: null, text: '', timer: null, lastAt: 0 };
-  function dograhFlushBuf() {
-    const buf = dograhTap.buf;
-    clearTimeout(buf.timer);
-    buf.role = null; buf.el = null; buf.text = ''; buf.lastAt = 0;
-  }
-  function dograhStream(role, text) {
-    const buf = dograhTap.buf;
-    if (buf.role && (buf.role !== role || Date.now() - buf.lastAt > 2500)) dograhFlushBuf();
-    if (!buf.role) {
-      buf.role = role;
-      const d = document.createElement('div');
-      d.className = 'cl-line ' + (role === 'agent' ? 'cl-agent' : 'cl-caller');
-      d.innerHTML = '<div class="cl-who">' + (role === 'agent' ? 'The Voice' : 'You') + '</div><span class="tt"></span>';
-      log.appendChild(d);
-      buf.el = d; buf.text = '';
-    }
-    buf.text += (buf.text && !/\s$/.test(buf.text) ? ' ' : '') + text;
-    buf.el.querySelector('.tt').textContent = buf.text.length > 600 ? '…' + buf.text.slice(-600) : buf.text;
-    buf.lastAt = Date.now();
-    log.scrollTop = log.scrollHeight;
-    clearTimeout(buf.timer);
-    buf.timer = setTimeout(dograhFlushBuf, 1600);
-  }
-  function dograhPatchWS() {
-    if (dograhTap.origWS || typeof WebSocket === 'undefined') return;
-    dograhTap.origWS = window.WebSocket;
-    const Orig = dograhTap.origWS;
-    const handle = dograhHandleFrame;
-    window.WebSocket = function (url, protocols) {
-      const ws = protocols === undefined ? new Orig(url) : new Orig(url, protocols);
-      try {
-        if (String(url || '').includes('/ws/public/signaling/')) {
-          dograhTap.sockets.add(ws);
-          dograhTap.active = true;
-          ws.addEventListener('message', (ev) => {
-            try { const d = JSON.parse(ev.data); handle(d); if (d && d.type) handle(d.payload); } catch (e) {}
-          });
-          ws.addEventListener('close', () => { dograhTap.sockets.delete(ws); if (!dograhTap.sockets.size) { dograhTap.active = false; window.WebSocket = Orig; dograhTap.origWS = null; } });
-        }
-      } catch (e) {}
-      return ws;
-    };
-    try { window.WebSocket.prototype = Orig.prototype; } catch (e) {}
-    ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach((k, i) => { try { window.WebSocket[k] = i; } catch (e) {} });
-    dograhTap.patchCount++;
-  }
-  dograhTap.lastKey = null; dograhTap.lastAt = 0;
-  const dograhDot = $('dograhDot'), dograhLabel = $('dograhLabel'), dograhHint = $('dograhHint');
-  function dograhState(dot, label, showStart, showEnd) {
-    dograhDot.className = 'vb-dot' + (dot ? ' ' + dot : '');
-    dograhLabel.textContent = label;
-    $('dograhStart').style.display = showStart ? '' : 'none';
-    $('dograhEnd').style.display = showEnd ? '' : 'none';
-  }
-  function setMicDograh(on) { // the big mic yields to the free line while it's live
-    const mic = $('micBtn');
-    if (mic) mic.classList.toggle('dograh', !!on);
-  }
-  $('dograhStart').addEventListener('click', async () => {
-      if (dograhActive) return; // already live — one call at a time
-      if (vapiActive) { addLine('agent', '⚠️ Hang up the pro line first — one line at a time.'); return; }
-      // fresh config at click time — always the newest endpoints
-      let cfg = null;
-      try { cfg = await fetch('/api/dograh/config').then(r => r.json()); } catch (e) {}
-      if (!cfg || !cfg.configured) {
-        dograhState('sys', 'Free line: unreachable', true, false);
-        dograhHint.innerHTML = '⚠️ The free line is warming up — try again in a moment, or use the pro line below.';
-        return;
-      }
-      try {
-        if (micSession) { // never two listeners at once
-          micSession = false; clearTimeout(restartTimer); clearTimeout(submitTimer);
-          try { recog && recog.stop(); } catch (e) {}
-          updateMicVisual();
-        }
-        dograhPatchWS(); // arm the tap before the widget boots its socket
-        if (!window.DograhWidget) {
-          dograhState('loading', 'Free line: loading…', false, false);
-          // same bootstrap the Dograh dashboard generates, pointed at our tunnels
-          await new Promise((res, rej) => {
-            const s = document.createElement('script');
-            s.id = 'dograh-widget';
-            s.src = cfg.uiUrl + '/embed/dograh-widget.js?token=' + encodeURIComponent(cfg.token) + '&environment=local&apiEndpoint=' + encodeURIComponent(cfg.apiUrl);
-            s.setAttribute('data-dograh-context', JSON.stringify({ page_url: location.href, today: new Date().toISOString().slice(0, 10) }));
-            s.async = true;
-            s.onload = res;
-            s.onerror = () => rej(new Error('free line unavailable right now'));
-            document.body.appendChild(s);
-          });
-          for (let i = 0; i < 40 && !window.DograhWidget; i++) await new Promise(r => setTimeout(r, 250));
-          if (!window.DograhWidget) throw new Error('widget loaded but DograhWidget API missing');
-          try { // best-effort transcript mirror — shape varies by widget version
-            window.DograhWidget.onMessage((m) => {
-              if (!m) return;
-              if (typeof m === 'string') { addLine('agent', m); return; }
-              const text = (typeof m.text === 'string' && m.text) || (typeof m.transcript === 'string' && m.transcript) || '';
-              if (!text.trim() || (m.type && /metric|rtf-/.test(m.type))) return;
-              const role = (m.role === 'user' || m.speaker === 'user') ? 'caller' : 'agent';
-              addLine(role, text.trim().slice(0, 400));
-            });
-          } catch (e) {}
-        }
-        watchDograhPill();
-        dograhConnectAt = Date.now(); dograhSlowWarned = false;
-        dograhState('loading', 'Free line: connecting…', false, true);
-        window.DograhWidget.start();
-        setStatus('Free line connecting — allow the mic if the browser asks', true);
-      } catch (e) {
-        dograhState('sys', 'Free line: unreachable', true, false);
-        dograhHint.innerHTML = '⚠️ The free line is warming up — try again in a moment, or use the pro line below.';
-        addLine('agent', '⚠️ Free line didn\'t connect — try again in a moment.');
-      }
-    });
-    $('dograhEnd').addEventListener('click', () => { try { window.DograhWidget && window.DograhWidget.end(); } catch (e) {} });
-
-    // ── config load + self-heal repoll: when the watchdog repairs the free
-    // line, this panel flips to "ready" without anyone reloading the page ──
-    let dograhReady = false;
-    function dograhShowReady() {
-      if (dograhReady) return;
-      dograhReady = true;
-      dograhHint.innerHTML = 'Free &amp; unlimited — the call runs to <b>our own voice server</b>. The agent greets, listens and replies on its own; this page just mirrors the call here. No credits, no meter.';
-      dograhState('', 'Free line · ready', true, false);
-    }
-    function dograhLoadConfig() {
-      fetch('/api/dograh/config').then(r => r.json()).then((cfg) => { if (cfg && cfg.configured) dograhShowReady(); }).catch(() => {});
-    }
-    dograhLoadConfig();
-    setInterval(() => { if (!dograhReady && !dograhActive) dograhLoadConfig(); }, 60000);
-
-  function watchDograhPill() {
-    if (dograhPoll) return;
-    dograhPoll = setInterval(() => {
-      const w = window.DograhWidget;
-      if (!w) return;
-      // the pill has a stable id — read it directly, fall back to a text scan
-      let t = '';
-      const cta = document.getElementById('dograh-widget-cta');
-      if (cta) t = (cta.textContent || '').trim().toLowerCase();
-      else {
-        const el = [...document.querySelectorAll('button,a,div[role=button]')].find(e => {
-          const s = (e.textContent || '').trim().toLowerCase();
-          return s.length > 3 && s.length < 24 && /^(connecting|end call|retry|talk to agent)/.test(s);
-        });
-        t = el ? (el.textContent || '').trim().toLowerCase() : '';
-      }
-      if (/^connecting/.test(t) && !dograhActive) {
-        dograhState('loading', 'Free line: connecting…', false, true);
-        const waited = Date.now() - dograhConnectAt;
-        if (waited > 20000 && !dograhSlowWarned) {
-          dograhSlowWarned = true;
-          addLine('agent', '— still connecting after 20s… big calls take a moment — hang tight —');
-        }
-        return;
-      }
-      if (/^end call/.test(t)) {
-        if (!dograhActive) {
-          dograhActive = true;
-          dograhFlushBuf();
-          if (micSession) { micSession = false; clearTimeout(restartTimer); clearTimeout(submitTimer); try { recog && recog.stop(); } catch (e) {} updateMicVisual(); }
-          setMicDograh(true);
-          dograhState('kokoro', 'Free line: LIVE', false, true);
-          addLine('agent', '— free line connected —');
-          setStatus('Free line live — just talk', true);
-        }
-      } else if (/^retry|^talk to agent/.test(t)) {
-        if (dograhActive) {
-          dograhActive = false;
-          dograhFlushBuf();
-          setMicDograh(false);
-          dograhState('', 'Free line: ended', true, false);
-          addLine('agent', '— free line ended —');
-          setStatus('Call ended', false);
-        }
-      }
-    }, 800);
-  }
-
-  // ── push-to-talk: hold the mic, release to send ────────────────────
-  // The open line stays for desktop; phones (or by choice) get hold-to-talk:
-  // press = listen, release = send & reply. Pointer events + touch-action:none
-  // keep scroll and long-press menus from breaking the gesture.
-  let pttActive = false;
-  let pttRecog = null;
-  let pttFlushTimer = null, pttMuteTimer = null;
-  let voiceMode = 'open';
-  try {
-    voiceMode = localStorage.getItem('ssVoiceMode')
-      || ((('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'ptt' : 'open');
-  } catch (e) {}
-  document.querySelectorAll('.ptt-pill').forEach(p => p.classList.toggle('on', p.dataset.mode === voiceMode));
-
-  function submitUtterance(text) {
-    if (!text) { setStatus('Didn’t catch that — hold the mic while you speak', false); return; }
-    if (busy) { setTimeout(() => submitUtterance(text), 600); return; }
-    TTS.stop();
-    send(text);
-    syncSlots();
-  }
-
-  async function pttBegin() {
-    if (pttActive) return;
-    clearTimeout(pttMuteTimer);
-    if (pttFlushTimer) { // re-held before the previous utterance flushed — send it now
-      clearTimeout(pttFlushTimer); pttFlushTimer = null;
-      const pending = finalBuf.trim(); finalBuf = '';
-      if (pending) submitUtterance(pending);
-    }
-    pttActive = true;
-    updateMicVisual();
-    $('micHint').textContent = '🎙 listening — release to send';
-    TTS.stop();                       // barge-in: the agent yields
-    if (vapiActive) {                 // pro line: unmute while held
-      try { vapi.setMuted(false); } catch (e) {}
-      setStatus('Pro line open — speak now, release when done', true);
-      return;
-    }
-    if (dograhActive) {               // free line: it listens on its own
-      setStatus('Free line is live — it listens on its own (use its End Call pill to stop)', true);
-      pttActive = false; updateMicVisual();
-      return;
-    }
-    if (!SR) { pttActive = false; updateMicVisual(); micError('This browser has no speech recognition — use the text box or the pro line.'); return; }
-    try {
-      if (navigator.permissions && navigator.permissions.query) {
-        const p = await navigator.permissions.query({ name: 'microphone' });
-        if (p.state === 'denied') {
-          pttActive = false; updateMicVisual();
-          micError('Mic is blocked for this site. Click the lock/🔒 icon in the address bar → Site settings → Microphone → Allow, then hold the mic again.');
-          return;
-        }
-      }
-    } catch (e) { /* older browsers: rely on the onerror path */ }
-    startPttRecog();
-  }
-
-  function startPttRecog() {
-    finalBuf = '';
-    pttRecog = new SR();
-    pttRecog.lang = 'en-US';
-    pttRecog.interimResults = true;
-    pttRecog.continuous = true;
-    pttRecog.onstart = () => { listening = true; gotAnyAudio = true; updateMicVisual(); setStatus('Listening — speak, then release', true); };
-    pttRecog.onresult = (e) => {
-      gotAnyAudio = true;
-      let interim = '', final = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) final += t; else interim += t;
-      }
-      if (interim) $('micHint').textContent = '🎙 ' + interim + '…';
-      if (final) { finalBuf += final + ' '; $('micHint').textContent = '🎙 ' + finalBuf.trim(); }
-    };
-    pttRecog.onerror = (e) => {
-      const err = e && e.error;
-      if (err === 'not-allowed' || err === 'service-not-allowed') {
-        pttActive = false; updateMicVisual();
-        micError('Mic blocked — allow it in site settings, then hold the mic again.');
-      } else if (err === 'audio-capture') {
-        pttActive = false; updateMicVisual();
-        micError('No microphone detected — check your input device, or type below.');
-      } else if (err === 'network') {
-        micError('Speech service hiccup — release, then hold again.');
-      }
-      // no-speech / aborted: release just finds an empty buffer
-    };
-    pttRecog.onend = () => {
-      listening = false; updateMicVisual();
-      pttRecog = null;
-      if (pttActive) { try { startPttRecog(); } catch (e) {} } // browser cut us off mid-hold — keep listening
-    };
-    try { pttRecog.start(); } catch (e) { /* double start */ }
-  }
-
-  function pttEnd() {
-    if (!pttActive) return;
-    pttActive = false;
-    updateMicVisual();
-    setStatus('Thinking…', false);
-    if (vapiActive) {
-      // let the tail of the utterance reach Vapi, then close the line again
-      pttMuteTimer = setTimeout(() => { if (vapiActive && !pttActive) { try { vapi.setMuted(true); } catch (e) {} } }, 400);
-      return;
-    }
-    if (pttRecog) { try { pttRecog.stop(); } catch (e) {} }
-    // finals can land just after stop() — flush shortly, not instantly
-    pttFlushTimer = setTimeout(() => {
-      const text = finalBuf.trim();
-      finalBuf = '';
-      micHintDefault();
-      submitUtterance(text);
-    }, 350);
-  }
-
-  function setMode(m) {
-    if (pttActive) pttEnd();
-    if (m === 'ptt' && micSession) {  // close the open line before switching
-      micSession = false;
-      clearTimeout(restartTimer); clearTimeout(submitTimer);
-      try { recog && recog.stop(); } catch (e) {}
-    }
-    voiceMode = m;
-    try { localStorage.setItem('ssVoiceMode', m); } catch (e) {}
-    document.querySelectorAll('.ptt-pill').forEach(p => p.classList.toggle('on', p.dataset.mode === m));
-    if (vapiActive) {
-      try { vapi.setMuted(m === 'ptt'); } catch (e) {}
-      setStatus(m === 'ptt' ? 'Pro line: hold the mic to talk' : 'Pro line: open mic — just talk', false);
-    } else if (!micSession) {
-      setStatus(m === 'ptt' ? 'Ready — hold the mic and speak' : 'Ready — tap the mic and just talk', false);
-      micHintDefault();
-    }
-  }
-  document.querySelectorAll('.ptt-pill').forEach(pill => pill.addEventListener('click', () => setMode(pill.dataset.mode)));
-
-  const micBtnEl = $('micBtn');
-  micBtnEl.addEventListener('contextmenu', (e) => e.preventDefault()); // long-press menu kills the gesture
-  micBtnEl.addEventListener('pointerdown', (e) => {
-    if (voiceMode !== 'ptt') return;  // open mode keeps the tap-to-toggle click handler
-    e.preventDefault();
-    if (micBtnEl.setPointerCapture) { try { micBtnEl.setPointerCapture(e.pointerId); } catch (x) {} }
-    pttBegin();
-  });
-  micBtnEl.addEventListener('pointerup', () => { if (voiceMode === 'ptt') pttEnd(); });
-  micBtnEl.addEventListener('pointercancel', () => { if (voiceMode === 'ptt') pttEnd(); });
-  micBtnEl.addEventListener('lostpointercapture', () => { if (voiceMode === 'ptt' && pttActive) pttEnd(); });
-
-  startCall();
-})();
-</script>
+    <footer class="page-footer">
+      <p>Want a voice agent for your business?</p>
+      <a href="/deal.html?auto=voice-agent">Tell us what it should handle <span aria-hidden="true">↗</span></a>
+    </footer>
+  </main>
 </body>
 </html>
