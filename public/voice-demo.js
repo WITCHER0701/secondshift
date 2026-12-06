@@ -7,6 +7,7 @@ const reset = document.querySelector('#demo-reset');
 const readReplies = document.querySelector('#read-replies');
 const status = document.querySelector('#demo-status');
 const liveStart = document.querySelector('#live-start');
+const liveAudio = document.querySelector('#live-audio');
 const liveEnd = document.querySelector('#live-end');
 const liveStatus = document.querySelector('#live-status');
 const consolePanel = document.querySelector('.voice-console');
@@ -174,8 +175,9 @@ function setLiveState(state, label, message) {
 function liveFinished(message, state = 'idle') {
   clearTimeout(connectTimeout);
   live = false;
+  liveAudio.hidden = true;
   setLiveState(state, state === 'error' ? 'Call unavailable' : 'Ready to try', message);
-  const restoreFocus = document.activeElement === liveEnd;
+  const restoreFocus = [liveEnd, liveAudio].includes(document.activeElement);
   updateControls();
   if (restoreFocus) liveStart.focus();
 }
@@ -184,6 +186,40 @@ function hangUp(message, state) {
   liveFinished(message, state);
   Promise.resolve().then(() => widget?.end()).catch(() => {});
 }
+
+function agentAudio() {
+  return [...document.querySelectorAll('audio#dograh-widget-audio')].at(-1);
+}
+
+async function playLiveAudio(audio, attempt) {
+  if (!audio?.srcObject) return;
+  try {
+    await audio.play();
+    if (!live || currentAttempt !== attempt) return;
+    const restoreFocus = document.activeElement === liveAudio;
+    liveAudio.hidden = true;
+    liveStatus.textContent = 'Audio is on. Ask in English or Hindi.';
+    if (restoreFocus) liveEnd.focus();
+  } catch (error) {
+    if (!live || currentAttempt !== attempt) return;
+    liveAudio.hidden = false;
+    liveStatus.textContent = error?.name === 'NotAllowedError'
+      ? 'Your browser paused call audio. Select Enable sound to hear Sam.'
+      : 'Call audio hasn’t started. Select Enable sound to try again.';
+  }
+}
+
+document.addEventListener('canplay', event => {
+  if (live && consolePanel.dataset.state === 'connected' && event.target === agentAudio()) {
+    void playLiveAudio(event.target, currentAttempt);
+  }
+}, true);
+
+liveAudio.addEventListener('click', () => {
+  const audio = agentAudio();
+  if (audio?.srcObject) void playLiveAudio(audio, currentAttempt);
+  else liveStatus.textContent = 'Waiting for Sam’s audio. If it stays quiet, hang up and try again.';
+});
 
 function loadWidget(src) {
   if (widget && src === widgetUrl) return Promise.resolve(widget);
@@ -252,7 +288,9 @@ liveStart.addEventListener('click', async () => {
       if (!live || currentAttempt !== attempt) return;
       clearTimeout(connectTimeout);
       liveEnd.textContent = 'Hang up';
-      setLiveState('connected', 'On the line', 'You’re connected. Say the sample line or ask your own question.');
+      liveAudio.hidden = false;
+      setLiveState('connected', 'On the line', 'Connected. Waiting for Sam’s audio…');
+      void playLiveAudio(agentAudio(), attempt);
     });
     widget.onCallEnd?.(() => {
       if (live && currentAttempt === attempt) liveFinished('Call ended.');

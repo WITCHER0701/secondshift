@@ -9,7 +9,7 @@
   <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/voice.css">
-  <script src="/voice-demo.js" defer></script>
+  <script src="/voice-demo.js?v=audio-playback" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,7 @@
 
         <div class="call-actions">
           <button id="live-start" type="button" class="primary">Call Sam <span aria-hidden="true">↗</span></button>
+          <button id="live-audio" type="button" class="primary" hidden>Enable sound</button>
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
           <p id="live-status" role="status">Uses your microphone during the call. Please use sample details.</p>
         </div>

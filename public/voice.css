@@ -36,6 +36,7 @@
 .call-actions button { min-width: min(210px, 100%); padding: 12px 22px; }
 .call-actions .primary { background: #e6d5fd; color: #2d1f4b; border-color: #e6d5fd; }
 .call-actions .primary:hover { background: #fff; }
+#live-audio { margin: 0 4px 8px; }
 .call-actions button span { margin-left: 14px; }
 .end-call { background: #fde3e7; border-color: #fde3e7; color: #682b3c; }
 #live-status { min-height: 40px; color: #d6cbe5; font-size: 12px; margin: 14px auto 0; max-width: 320px; }
