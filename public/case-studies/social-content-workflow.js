@@ -1,95 +1,174 @@
 (() => {
-  const steps = [
-    {
-      title: 'Product selected',
-      description: 'A scheduled n8n run reads the next product and its reference image from Drive.',
-      outputTitle: 'Sample catalog item',
-      output: 'Product: Everyday insulated bottle\nVariant: Forest green, 750 ml\nReference: bottle-green.jpg',
+  const nodes = {
+    trigger: {
+      title: 'Start batch',
+      description: 'A scheduled n8n run starts processing the product catalog.',
+      input: 'Content schedule',
+      output: 'New batch queued',
     },
-    {
-      title: 'Branded draft prepared',
-      description: 'The workflow uses the product reference to guide the lifestyle image, writes a caption, and formats the export with Cloudinary.',
-      outputTitle: 'Sample draft',
-      output: 'Image brief: Green bottle on a picnic table. Retain the shape, color, and cap.\nCaption: A refill for the long way home.\nExport: Branded JPEG',
+    source: {
+      title: 'Load product',
+      description: 'Google Drive supplies the reference image and product variant for this draft.',
+      input: 'Product catalog folder',
+      output: 'bottle-green.jpg · Forest green · 750 ml',
     },
-    {
-      title: 'Waiting for your review',
-      description: 'The workflow pauses at Telegram so a reviewer can check the image and caption before anything goes live.',
-      outputTitle: 'Simulated Telegram review',
-      output: 'Everyday insulated bottle · Forest green\nCaption: A refill for the long way home.\nChoose what should happen to this draft.',
+    draft: {
+      title: 'Generate image and caption',
+      description: 'The image and caption are drafted from the reference and its variant details.',
+      input: 'Product photo and image brief',
+      output: 'Lifestyle image draft and caption',
+      preview: 'AI-generated example',
     },
-    {
-      title: 'Approval needed',
-      description: 'The workflow waits for a reviewer before choosing a publishing path.',
-      outputTitle: 'Sample publishing status',
-      output: 'Awaiting a decision in Telegram.',
+    brand: {
+      title: 'Apply branding',
+      description: 'Cloudinary applies the brand overlay and prepares an image sized for review and publishing.',
+      input: 'Image draft and brand settings',
+      output: 'Publication-ready JPEG and caption',
+      preview: 'Formatted post preview',
     },
-  ];
-
-  const outcomes = {
-    approved: {
-      title: 'Approved draft published',
-      description: 'In production, n8n sends an approved draft to Instagram through the Meta Graph API. This walkthrough simulates that result.',
-      outputTitle: 'Sample publishing status',
-      output: 'Decision: Approved\nDestination: Instagram\nResult: Published in the simulation',
+    review: {
+      title: 'Review draft in Telegram',
+      description: 'n8n sends the draft to a reviewer and waits for Approve or Decline.',
+      input: 'Branded preview and caption',
+      output: 'Approval decision with reviewer and time',
+      preview: 'Telegram approval preview',
     },
-    declined: {
-      title: 'Declined draft skipped',
-      description: 'The draft stays unpublished and the workflow moves on to the next product in the batch.',
-      outputTitle: 'Sample publishing status',
-      output: 'Decision: Declined\nDestination: Next catalog item\nResult: Skipped in the simulation',
+    decision: {
+      title: 'Route the approval decision',
+      description: 'The IF node sends approved drafts to Instagram and declined drafts to the next catalog item.',
+      input: 'Telegram review result',
+      output: 'Yes → Publish · No → Skip draft',
+    },
+    publish: {
+      title: 'Publish to Instagram',
+      description: 'The approved image and caption go to Instagram through the Meta Graph API.',
+      input: 'Approved draft',
+      output: 'Instagram post published',
+      preview: 'Instagram post preview',
+    },
+    skip: {
+      title: 'Skip draft',
+      description: 'n8n records the decline and moves on to the next product.',
+      input: 'Declined draft',
+      output: 'Draft skipped · Next product ready',
     },
   };
 
-  const buttons = [...document.querySelectorAll('#workflow-steps button')];
-  const preview = document.querySelector('#workflow-preview');
-  const title = document.querySelector('#workflow-stage');
-  const description = document.querySelector('#workflow-description');
-  const outputTitle = document.querySelector('#workflow-output-title');
-  const outputText = document.querySelector('#workflow-output-text');
-  const review = document.querySelector('#workflow-review');
-  const next = document.querySelector('#workflow-next');
-  const reset = document.querySelector('#workflow-reset');
-  const announcement = document.querySelector('#workflow-announcement');
-  const reviewStep = 2;
-  const resultStep = 3;
-  let activeStep = 0;
-  let decision;
+  const steps = ['trigger', 'source', 'draft', 'brand', 'review'];
+  const get = id => document.getElementById(id);
+  const cards = [...document.querySelectorAll('[data-card]')];
+  const controls = get('pipeline-controls');
+  const inspector = get('pipeline-inspector');
+  const status = get('pipeline-status');
+  const run = get('pipeline-run');
+  const reset = get('pipeline-reset');
+  const example = get('pipeline-example');
+  const exampleTitle = get('pipeline-example-title');
+  const reviewControls = get('pipeline-review');
+  const approve = get('pipeline-approve');
+  const completed = new Set();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let selected = steps[0];
+  let active;
+  let route;
+  let phase = 'idle';
+  let timer;
 
-  function showStep(index, focusTitle = false) {
-    activeStep = index;
-    const step = index === resultStep && decision ? outcomes[decision] : steps[index];
-    buttons.forEach((button, position) => {
-      if (position === index) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+  function render() {
+    const waiting = phase === 'waiting';
+    const node = nodes[selected];
+    cards.forEach(card => {
+      const key = card.dataset.card;
+      const bypassed = route && (key === 'publish' || key === 'skip') && key !== route;
+      card.dataset.state = completed.has(key) ? 'done' : key === active ? phase : bypassed ? 'bypassed' : 'idle';
+      card.querySelector('button').setAttribute('aria-pressed', String(key === selected));
     });
-    title.textContent = step.title;
-    description.textContent = step.description;
-    outputTitle.textContent = step.outputTitle;
-    outputText.textContent = step.output;
-    review.hidden = index !== reviewStep;
-    next.hidden = index === reviewStep || (index === resultStep && Boolean(decision));
-    next.textContent = index === resultStep ? 'Go to review' : 'Next step';
-    reset.hidden = index === 0 && !decision;
-    if (focusTitle) title.focus();
-    else announcement.textContent = step.title;
+    run.disabled = phase === 'running' || waiting;
+    reset.disabled = phase === 'idle';
+    status.dataset.phase = phase;
+    status.textContent = {
+      idle: 'Ready to run',
+      running: active ? 'Running · ' + nodes[active].title : 'Running',
+      waiting: 'Paused · Telegram approval required',
+      finished: route === 'publish' ? 'Complete · Published in the demo' : 'Complete · Draft skipped',
+    }[phase];
+    get('pipeline-node-title').textContent = node.title;
+    get('pipeline-node-description').textContent = node.description;
+    get('pipeline-input').textContent = node.input;
+    get('pipeline-output-label').textContent = completed.has(selected) ? 'Output' : 'Expected';
+    get('pipeline-output').textContent =
+      selected === 'decision' && route ? (route === 'publish' ? 'Yes → Publish' : 'No → Skip draft') : node.output;
+    example.hidden = !waiting && !node.preview;
+    exampleTitle.textContent = waiting ? nodes.review.preview : node.preview || 'Sample post';
+    reviewControls.hidden = !waiting;
   }
 
-  buttons.forEach((button, index) => {
+  function execute(key, advance) {
+    active = key;
+    selected = key;
+    phase = 'running';
+    render();
+    timer = setTimeout(() => {
+      completed.add(key);
+      advance();
+    }, reducedMotion.matches ? 0 : 380);
+  }
+
+  function runStep(index) {
+    const key = steps[index];
+    if (key === 'review') {
+      phase = 'waiting';
+      active = key;
+      selected = key;
+      render();
+      if (document.activeElement === status) approve.focus();
+      return;
+    }
+    execute(key, () => runStep(index + 1));
+  }
+
+  function start() {
+    completed.clear();
+    route = undefined;
+    runStep(0);
+    status.focus({preventScroll: true});
+  }
+
+  function decide(nextRoute) {
+    if (phase !== 'waiting') return;
+    route = nextRoute;
+    completed.add('review');
+    execute('decision', () => execute(route, () => {
+      phase = 'finished';
+      active = undefined;
+      render();
+    }));
+    status.focus({preventScroll: true});
+  }
+
+  cards.forEach(card => {
+    const button = card.querySelector('button');
     button.disabled = false;
-    button.addEventListener('click', () => showStep(index));
-  });
-  next.addEventListener('click', () => showStep(activeStep === resultStep ? reviewStep : activeStep + 1, true));
-  reset.addEventListener('click', () => {
-    decision = undefined;
-    showStep(0, true);
-  });
-  for (const [id, value] of [['workflow-approve', 'approved'], ['workflow-decline', 'declined']]) {
-    document.getElementById(id).addEventListener('click', () => {
-      decision = value;
-      showStep(resultStep, true);
+    button.setAttribute('aria-controls', 'pipeline-inspector');
+    button.addEventListener('click', () => {
+      selected = card.dataset.card;
+      render();
     });
-  }
-  preview.hidden = false;
-  showStep(0);
+  });
+  run.addEventListener('click', start);
+  reset.addEventListener('click', () => {
+    clearTimeout(timer);
+    completed.clear();
+    selected = steps[0];
+    route = undefined;
+    active = undefined;
+    phase = 'idle';
+    render();
+    run.focus();
+  });
+  approve.addEventListener('click', () => decide('publish'));
+  get('pipeline-decline').addEventListener('click', () => decide('skip'));
+  inspector.hidden = false;
+  controls.hidden = false;
+  render();
 })();

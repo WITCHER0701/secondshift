@@ -9,7 +9,8 @@
   <link rel="canonical" href="https://www.secondshift.space/case-studies/social-content-automation.html">
   <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
-  <script src="/case-studies/social-content-workflow.js" defer></script>
+  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css">
+  <script src="/case-studies/social-content-workflow.js?v=pipeline" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,66 +25,64 @@
   <main class="page" id="main">
     <article aria-labelledby="case-title">
       <header class="page-intro case-intro">
-        <p class="eyebrow">Client case study · E-commerce</p>
-        <h1 id="case-title">From product images to approved Instagram posts</h1>
-        <p class="intro-copy">An e-commerce team needed a way to create lifestyle posts from existing product images while keeping control of what appeared on its feed. I built an n8n workflow that prepares each post and sends it to Telegram for review.</p>
-        <div class="site-actions">
-          <a class="site-button site-button-primary" href="/deal.html?auto=social-content-publishing">Enquire about this workflow <span aria-hidden="true">↗</span></a>
-          <a class="site-text-link" href="#services">See available services</a>
-        </div>
+        <p class="eyebrow">E-commerce case study</p>
+        <h1 id="case-title">Social content automation</h1>
+        <p class="intro-copy">n8n turns product photos into branded posts, waits for Telegram approval, and sends approved drafts to Instagram.</p>
       </header>
-      <section class="site-panel site-panel-dark" id="workflow" aria-labelledby="workflow-title">
-        <h2 id="workflow-title">Explore the approval workflow</h2>
-        <p>Follow a sample product through the workflow and try both decisions at the approval step.</p>
-        <ol class="case-flow" id="workflow-steps">
-          <li><button type="button" aria-controls="workflow-preview" disabled><small>Google Drive</small><strong>Collect references</strong></button><p>Read product images and variant details.</p></li>
-          <li><button type="button" aria-controls="workflow-preview" disabled><small>n8n · Cloudinary</small><strong>Prepare the draft</strong></button><p>Generate an image and caption, then apply branding.</p></li>
-          <li><button type="button" aria-controls="workflow-preview" disabled><small>Telegram</small><strong>Review the post</strong></button><p>Send the draft to a reviewer in chat.</p></li>
-          <li><button type="button" aria-controls="workflow-preview" disabled><small>Instagram</small><strong>Publish or skip</strong></button><p>Route the draft based on the reviewer’s decision.</p></li>
-        </ol>
-        <div class="workflow-preview" id="workflow-preview" hidden>
+      <section class="pipeline" id="workflow" aria-labelledby="services">
+        <header class="pipeline-toolbar">
           <div>
-            <p class="eyebrow">Sample walkthrough</p>
-            <h3 id="workflow-stage" tabindex="-1">Product selected</h3>
-            <p id="workflow-description"></p>
-            <div class="site-actions" id="workflow-next-actions">
-              <button class="site-button" type="button" id="workflow-next">Next step</button>
-              <button class="site-button workflow-secondary" type="button" id="workflow-reset" hidden>Restart walkthrough</button>
-            </div>
+            <h2 id="services">n8n publishing pipeline</h2>
+            <p>Run a sample or select a node to inspect it.</p>
           </div>
-          <div class="workflow-output">
-            <strong id="workflow-output-title"></strong>
-            <p id="workflow-output-text"></p>
-            <div class="site-actions" id="workflow-review" hidden>
-              <button class="site-button site-button-primary" type="button" id="workflow-approve">Approve draft</button>
-              <button class="site-button workflow-secondary" type="button" id="workflow-decline">Decline draft</button>
-            </div>
+          <div class="pipeline-controls" id="pipeline-controls" hidden>
+            <button class="site-button pipeline-quiet" id="pipeline-reset" type="button" disabled>Reset</button>
+            <button class="site-button pipeline-run" id="pipeline-run" type="button"><span aria-hidden="true">▶</span> Run sample</button>
           </div>
-          <p class="visually-hidden" id="workflow-announcement" role="status"></p>
+        </header>
+        <div class="pipeline-canvas">
+          <ol class="pipeline-trunk" aria-label="Workflow steps">
+            <li class="pipeline-step" data-card="trigger"><button class="pipeline-node" data-node="trigger" type="button" disabled><span class="node-icon tone-trigger" aria-hidden="true">⏱</span><strong>Start batch</strong><small>Schedule Trigger</small></button></li>
+            <li class="pipeline-step" data-card="source"><button class="pipeline-node" data-node="source" type="button" disabled><span class="node-icon tone-source" aria-hidden="true">▰</span><strong>Load product</strong><small>Google Drive</small></button></li>
+            <li class="pipeline-step" data-card="draft"><button class="pipeline-node" data-node="draft" type="button" disabled><span class="node-icon tone-draft" aria-hidden="true">✦</span><strong>Image &amp; caption</strong><small>AI generation</small></button></li>
+            <li class="pipeline-step" data-card="brand"><button class="pipeline-node" data-node="brand" type="button" disabled><span class="node-icon tone-brand" aria-hidden="true">▧</span><strong>Apply branding</strong><small>Cloudinary</small></button></li>
+            <li class="pipeline-step" data-card="review"><button class="pipeline-node" data-node="review" type="button" disabled><span class="node-icon tone-review" aria-hidden="true">➤</span><strong>Review draft</strong><small>Telegram</small></button></li>
+            <li class="pipeline-step" data-card="decision"><button class="pipeline-node" data-node="decision" type="button" disabled><span class="node-icon tone-decision" aria-hidden="true">◇</span><strong>Approved?</strong><small>IF condition</small></button></li>
+          </ol>
+          <ul class="pipeline-branches" aria-label="Approval outcomes">
+            <li class="pipeline-branch" data-card="publish"><span class="branch-label branch-yes">Yes</span><button class="pipeline-node" data-node="publish" type="button" disabled><span class="node-icon tone-publish" aria-hidden="true">◎</span><strong>Publish</strong><small>Instagram</small></button></li>
+            <li class="pipeline-branch" data-card="skip"><span class="branch-label branch-no">No</span><button class="pipeline-node" data-node="skip" type="button" disabled><span class="node-icon tone-skip" aria-hidden="true">↪</span><strong>Skip draft</strong><small>Next product</small></button></li>
+          </ul>
         </div>
-        <p>The production test completed the full path, from a product reference image through Telegram approval to a live Instagram post.</p>
+        <div class="pipeline-inspector" id="pipeline-inspector" hidden>
+          <div class="pipeline-inspector-text">
+            <p class="pipeline-status" id="pipeline-status" role="status" tabindex="-1" data-phase="idle">Ready to run</p>
+            <h3 id="pipeline-node-title">Start batch</h3>
+            <p id="pipeline-node-description"></p>
+            <dl class="pipeline-data">
+              <div><dt>Input</dt><dd id="pipeline-input"></dd></div>
+              <div><dt id="pipeline-output-label">Output</dt><dd id="pipeline-output"></dd></div>
+            </dl>
+          </div>
+          <section class="pipeline-example" id="pipeline-example" aria-labelledby="pipeline-example-title" hidden>
+            <div class="pipeline-example-media">
+              <img src="/case-studies/sample-bottle.webp" alt="Illustrative draft showing a green insulated bottle on a picnic table" width="720" height="480" loading="lazy" decoding="async">
+            </div>
+            <div class="pipeline-example-copy">
+              <h4 id="pipeline-example-title">Sample post</h4>
+              <p>Everyday bottle · Forest green</p>
+              <p class="pipeline-caption">A refill for the long way home.</p>
+              <div class="pipeline-controls" id="pipeline-review" hidden>
+                <button class="site-button pipeline-approve" id="pipeline-approve" type="button">Approve draft</button>
+                <button class="site-button pipeline-quiet" id="pipeline-decline" type="button">Decline draft</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <p class="pipeline-footnote">This demo uses a fictional product. The client workflow published to Instagram after human approval.</p>
       </section>
-      <div class="site-grid case-detail">
-        <section class="site-panel">
-          <h2>Preserving product details</h2>
-          <p>Variant-specific image instructions use the product reference to guide details such as material and color. The reviewer checks the finished preview before it reaches the feed.</p>
-        </section>
-        <section class="site-panel">
-          <h2>Recording each decision</h2>
-          <p>The workflow records who reviewed the draft and when. The team can approve posts from a phone and leave declined drafts unpublished.</p>
-        </section>
-      </div>
     </article>
-    <section class="case-services" id="services" aria-labelledby="services-title">
-      <h2 id="services-title">Available services</h2>
-      <div class="site-grid">
-        <article class="site-panel"><h3>Product images and captions</h3><p>Generate lifestyle image drafts and social captions from your existing product references.</p></article>
-        <article class="site-panel"><h3>Branded asset preparation</h3><p>Apply brand overlays and format images for review and publishing.</p></article>
-        <article class="site-panel"><h3>Telegram approval workflows</h3><p>Send drafts to your team with in-chat Approve and Decline controls and a record of each decision.</p></article>
-        <article class="site-panel"><h3>Instagram publishing</h3><p>Use n8n and the Meta Graph API to publish approved content to your Instagram account.</p></article>
-      </div>
-    </section>
-    <section class="site-panel case-feature" aria-labelledby="case-enquire-title">
+    <section class="site-panel case-feature pipeline-enquiry" aria-labelledby="case-enquire-title">
       <div>
         <h2 id="case-enquire-title">Build this for your catalog</h2>
         <p>Tell me where your product images live, who approves posts, and what your team wants to publish.</p>
