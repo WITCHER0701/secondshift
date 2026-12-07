@@ -69,9 +69,10 @@ t(!/\bClaude\b|webhook/i.test(seed), 'seed copy has no vendor names or webhook j
 
 // ── 5 — what the running server actually serves over HTTP ──────────────
 // Uses node:http (not global fetch) so the process exits cleanly on Windows.
+const port = Number(process.env.TEST_PUBLIC_PORT || 4000);
 const httpGet = (urlPath) =>
   new Promise((resolve) => {
-    const req = http.get({ host: 'localhost', port: 4000, path: urlPath, timeout: 3000 }, (res) => {
+    const req = http.get({ host: 'localhost', port, path: urlPath, timeout: 3000 }, (res) => {
       let body = '';
       res.on('data', (c) => (body += c));
       res.on('end', () => resolve({ status: res.statusCode, body, headers: res.headers }));
@@ -133,17 +134,22 @@ const httpGet = (urlPath) =>
       const leaks = rest.match(JARGON) || [];
       t(leaks.length === 0, 'free-line config names the stack nowhere but its URLs', [...new Set(leaks)].join(', ') || 'clean');
       if (cfg) {
-        const allowed = ['configured', 'token', 'uiUrl', 'apiUrl'];
+        const hosted = cfg.transport === 'dograh-cloud';
+        const allowed = hosted
+          ? ['configured', 'transport', 'token', 'apiUrl']
+          : ['configured', 'token', 'uiUrl', 'apiUrl'];
         const extra = Object.keys(cfg).filter((k) => !allowed.includes(k));
         t(extra.length === 0, 'free-line config exposes only the widget fields it needs', extra.join(', ') || allowed.join('/'));
-        const urls = [cfg.uiUrl, cfg.apiUrl].filter(Boolean);
-        // Same-origin proxy contract: the config must hand visitors URLs on
-        // THIS origin under /free/ — never a third-party tunnel host (which
-        // rotates and dies) and never a bare external origin. The scheme
-        // matches the page's own (https on Render, http on localhost), so
-        // mixed content is impossible by construction.
-        const origin = 'http://localhost:4000';
-        t(urls.length === 2 && urls.every((u) => u.startsWith(origin + '/free/')), 'free-line URLs are same-origin /free/* (proxy contract)', urls.join(' | ') || 'none');
+        t(!SECRET_SHAPES.test(dograh.body), 'voice config contains no private credential');
+        if (hosted) {
+          t(cfg.configured === true && cfg.apiUrl === 'https://api.dograh.com' && /^emb_[\w-]+$/.test(cfg.token),
+            'hosted voice uses the official endpoint and a public embed token');
+        } else {
+          const urls = [cfg.uiUrl, cfg.apiUrl].filter(Boolean);
+          const origin = 'http://localhost:' + port;
+          t(urls.length === 2 && urls.every((u) => u.startsWith(origin + '/free/')),
+            'self-hosted voice URLs use the same-origin /free/ proxy', urls.join(' | ') || 'none');
+        }
       }
     }
 

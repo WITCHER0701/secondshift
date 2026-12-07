@@ -305,7 +305,7 @@ liveStart.addEventListener('click', async () => {
       liveFinished('Microphone access is unavailable here. You can use the text demo below.', 'error');
       return;
     }
-    const call = new SecondShiftVoiceTransport({
+    const events = {
       connected(soundOn) {
         if (!current()) return;
         clearTimeout(connectTimeout);
@@ -324,14 +324,20 @@ liveStart.addEventListener('click', async () => {
         if (connected) liveFinished('Call ended.');
         else liveFinished('The audio connection could not open. Try again or use the text demo.', 'error');
       },
-    });
-    liveCall = call;
+    };
+    const localCall = new SecondShiftVoiceTransport(events);
+    liveCall = localCall;
     const config = await request('/api/dograh/config');
     if (!current()) return;
     if (!config.configured) {
       liveFinished('Sam is offline right now. Try the sample receptionist below.', 'error');
       return;
     }
+    if (config.transport === 'dograh-cloud') {
+      localCall.stop();
+      liveCall = new SecondShiftCloudVoiceTransport(events);
+    }
+    const call = liveCall;
     setLiveState('connecting', 'Connecting', 'Allow microphone access if your browser asks.');
     connectTimeout = setTimeout(() => {
       if (current()) liveFinished('Audio did not connect. Check microphone access or try the text demo.', 'error');

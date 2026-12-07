@@ -109,3 +109,106 @@ class SecondShiftVoiceTransport {
     this.context.close().catch(() => {});
   }
 }
+
+let dograhWidgetLoad;
+let dograhCloudStart;
+
+function loadDograhWidget(config) {
+  if (!dograhWidgetLoad) {
+    dograhWidgetLoad = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const url = new URL('https://app.dograh.com/embed/dograh-widget.js');
+      url.search = new URLSearchParams({
+        token: config.token,
+        environment: 'production',
+        apiEndpoint: config.apiUrl,
+      }).toString();
+      script.src = url.href;
+      script.onload = () => resolve(window.DograhWidget);
+      script.onerror = () => {
+        script.remove();
+        dograhWidgetLoad = undefined;
+        reject(new Error('Dograh widget could not load'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return dograhWidgetLoad;
+}
+
+class SecondShiftCloudVoiceTransport {
+  constructor(events) {
+    this.events = events;
+  }
+
+  async start(config, prepareOutput) {
+    // The hosted SDK owns one peer and microphone per page. Let a canceled
+    // connection finish releasing them before starting another call.
+    await dograhCloudStart;
+    if (this.stopped) return;
+    const widget = await loadDograhWidget(config);
+    if (this.stopped) return;
+    await widget.init();
+    if (this.stopped) return;
+    if (!widget.getState().isInitialized) throw new Error('Dograh widget is unavailable');
+    this.widget = widget;
+    this.audio = widget.getState().audioElement;
+    this.onAudioReady = () => {
+      void this.enableSound().then(enabled => {
+        if (!enabled && !this.stopped) this.events.soundNeeded();
+      });
+    };
+    this.audio.addEventListener('loadedmetadata', this.onAudioReady);
+    await prepareOutput();
+    if (this.stopped) return;
+
+    widget.onCallConnected(() => {
+      if (this.stopped) return;
+      this.connected = true;
+      this.events.connected(true);
+      if (this.audio.srcObject) this.onAudioReady();
+    });
+    widget.onCallEnd(() => {
+      if (!this.stopped) this.events.closed(this.connected);
+    });
+    widget.onStatusChange(status => {
+      if (!this.stopped && status === 'failed' && this.connected) {
+        this.events.error('The connection dropped. Start a new call to try again.');
+      }
+    });
+    widget.onError(error => {
+      if (this.stopped) return;
+      this.events.error(/microphone/i.test(error?.message)
+        ? 'Check your browser’s microphone permissions and try again.'
+        : 'The audio connection couldn’t start. Try again or use the text demo.');
+    });
+
+    const startup = Promise.resolve(widget.start()).finally(() => {
+      if (this.stopped) widget.stop();
+      dograhCloudStart = undefined;
+    });
+    dograhCloudStart = startup;
+    await startup;
+  }
+
+  async enableSound() {
+    if (this.stopped || !this.audio?.srcObject) return false;
+    try {
+      await this.audio.play();
+      return !this.stopped;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  setOutput(deviceId) {
+    return this.audio.setSinkId(deviceId);
+  }
+
+  stop() {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.audio?.removeEventListener('loadedmetadata', this.onAudioReady);
+    this.widget?.stop();
+  }
+}

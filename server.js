@@ -38,6 +38,11 @@ const { seed } = require('./scripts/seed');
 // (.env keys DOGRAH_API_URL/DOGRAH_UI_URL are a fallback only — a boot-time
 // read can race the watchdog's .env rewrite and go stale.)
 const DOGRAH_CFG = path.join(__dirname, 'public', 'dograh-endpoints.json');
+const DOGRAH_CLOUD_API = 'https://api.dograh.com';
+// This origin-restricted embed token is sent to visitors by the public voice config route.
+const DOGRAH_CLOUD_TOKEN = process.env.DOGRAH_VOICE_HOST === 'local'
+  ? ''
+  : (process.env.DOGRAH_CLOUD_EMBED_TOKEN || 'emb_nuUhxfeEslDTf8IBgqKWnA-KWRuuzs61N7pYaF9aN8U');
 // heartbeat the scheduler-run watchdog appends on every pass — the in-server
 // sentinel below uses it to notice when Windows Task Scheduler is stuck
 const DOGRAH_WATCHDOG_HEARTBEAT = path.join(__dirname, 'watchdog.heartbeat');
@@ -46,6 +51,18 @@ function dograhApiUrl() {
   try { return JSON.parse(fs.readFileSync(DOGRAH_CFG, 'utf8')).apiUrl || process.env.DOGRAH_API_URL || null; } catch (_) { return process.env.DOGRAH_API_URL || null; }
 }
 async function dograhProbe() {
+  if (DOGRAH_CLOUD_TOKEN) {
+    try {
+      const response = await fetch(DOGRAH_CLOUD_API + '/api/v1/public/embed/config/' + encodeURIComponent(DOGRAH_CLOUD_TOKEN), {
+        headers: { Origin: 'https://www.secondshift.space' },
+        signal: AbortSignal.timeout(8000),
+      });
+      await response.body?.cancel();
+      return response.ok ? { ok: true } : { ok: false, detail: 'Dograh Cloud HTTP ' + response.status };
+    } catch (_) {
+      return { ok: false, detail: 'Dograh Cloud did not respond' };
+    }
+  }
   const url = dograhApiUrl();
   if (!url) return { ok: false, detail: 'no apiUrl in dograh-endpoints.json' };
   try {
@@ -66,6 +83,7 @@ async function dograhProbe() {
  *  set, the fix is executed ON THE PC through the office-tunnel relay, with
  *  the local spawn kept as fallback (bot-on-PC case). */
 async function dograhFixViaRelayOrLocal() {
+  if (DOGRAH_CLOUD_TOKEN) return dograhProbe();
   const target = (process.env.PC_RELAY_TARGET || '').trim();
   if (target && PC_RELAY_TOKEN) {
     try {
@@ -77,6 +95,7 @@ async function dograhFixViaRelayOrLocal() {
   return runDograhWatchdog();
 }
 function runDograhWatchdog() {
+  if (DOGRAH_CLOUD_TOKEN) return dograhProbe();
   const { spawn } = require('child_process');
   const child = spawn(process.execPath, [path.join(__dirname, 'scripts', 'dograh-watchdog.js')],
     { cwd: __dirname, env: process.env, detached: true, stdio: 'ignore', windowsHide: true });
@@ -88,7 +107,7 @@ function runDograhWatchdog() {
  *  Rate-capped to once per 20 min; a healthy probe resets the timer. */
 let lastSentinelRun = 0;
 async function dograhSentinelIfNeeded() {
-  if (process.platform !== 'win32') return null; // PC-only: Render has no docker/tunnels to heal
+  if (DOGRAH_CLOUD_TOKEN || process.platform !== 'win32') return null;
   const probe = await dograhProbe();
   if (probe.ok) return null;
   if (Date.now() - lastSentinelRun < 20 * 60 * 1000) return null;
@@ -584,6 +603,14 @@ app.post('/api/pc-relay', async (req, res) => {
 });
 
 app.get('/api/dograh/config', async (req, res) => {
+  if (DOGRAH_CLOUD_TOKEN) {
+    return res.set('Cache-Control', 'no-store').json({
+      configured: true,
+      transport: 'dograh-cloud',
+      token: DOGRAH_CLOUD_TOKEN,
+      apiUrl: DOGRAH_CLOUD_API,
+    });
+  }
   const eps = await resolveEndpoints();
   const token = (eps && eps.token) || process.env.DOGRAH_EMBED_TOKEN || '';
   if (!token || !eps || !eps.uiUrl || !eps.apiUrl) return res.json({ configured: false });
