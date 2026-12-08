@@ -43,6 +43,7 @@ const DOGRAH_CLOUD_API = 'https://api.dograh.com';
 const DOGRAH_CLOUD_TOKEN = process.env.DOGRAH_VOICE_HOST === 'local'
   ? ''
   : (process.env.DOGRAH_CLOUD_EMBED_TOKEN || 'emb_nuUhxfeEslDTf8IBgqKWnA-KWRuuzs61N7pYaF9aN8U');
+const DOGRAH_INDIA_DEMO_TOKEN = process.env.DOGRAH_INDIA_DEMO_TOKEN || '';
 // heartbeat the scheduler-run watchdog appends on every pass — the in-server
 // sentinel below uses it to notice when Windows Task Scheduler is stuck
 const DOGRAH_WATCHDOG_HEARTBEAT = path.join(__dirname, 'watchdog.heartbeat');
@@ -604,10 +605,13 @@ app.post('/api/pc-relay', async (req, res) => {
 
 app.get('/api/dograh/config', async (req, res) => {
   if (DOGRAH_CLOUD_TOKEN) {
+    const publicHost = req.get('host');
+    const indiaDemo = DOGRAH_INDIA_DEMO_TOKEN && req.get('CF-IPCountry') === 'IN'
+      && (publicHost === 'www.secondshift.space' || publicHost === 'secondshift.space');
     return res.set('Cache-Control', 'no-store').json({
       configured: true,
       transport: 'dograh-cloud',
-      token: DOGRAH_CLOUD_TOKEN,
+      token: indiaDemo ? DOGRAH_INDIA_DEMO_TOKEN : DOGRAH_CLOUD_TOKEN,
       apiUrl: DOGRAH_CLOUD_API,
     });
   }
