@@ -153,19 +153,21 @@ class SecondShiftCloudVoiceTransport {
     if (!widget.getState().isInitialized) throw new Error('Dograh widget is unavailable');
     this.widget = widget;
     this.audio = widget.getState().audioElement;
-    this.onAudioReady = () => {
-      void this.enableSound().then(enabled => {
-        if (!enabled && !this.stopped) this.events.soundNeeded();
-      });
+    this.audio.autoplay = false;
+    this.onAudioReady = async () => {
+      const playing = await this.enableSound();
+      if (this.stopped || !this.connected) return;
+      if (playing) this.events.soundReady();
+      else this.events.soundNeeded();
     };
     this.audio.addEventListener('loadedmetadata', this.onAudioReady);
-    await prepareOutput();
+    await prepareOutput(true);
     if (this.stopped) return;
 
     widget.onCallConnected(() => {
       if (this.stopped) return;
       this.connected = true;
-      this.events.connected(true);
+      this.events.connected(this.audio.paused ? null : true);
       if (this.audio.srcObject) this.onAudioReady();
     });
     widget.onCallEnd(() => {

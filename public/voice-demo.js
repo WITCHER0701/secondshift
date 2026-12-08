@@ -195,10 +195,14 @@ function showSoundControl() {
 }
 
 const AudioOutputContext = window.AudioContext || window.webkitAudioContext;
-const supportsSpeakerSelection = typeof AudioOutputContext?.prototype.setSinkId === 'function';
+const speakerPreference = 'secondshift.voice.speaker';
 let selectedSpeaker = '';
+let usesMediaOutput = true;
+try { selectedSpeaker = localStorage.getItem(speakerPreference) || ''; } catch (_) {}
 
 async function updateSpeakers() {
+  const outputPrototype = usesMediaOutput ? HTMLMediaElement.prototype : AudioOutputContext?.prototype;
+  const supportsSpeakerSelection = typeof outputPrototype?.setSinkId === 'function';
   if (!supportsSpeakerSelection || !navigator.mediaDevices?.enumerateDevices) {
     outputStatus.textContent = 'This browser uses your system audio output.';
     return;
@@ -211,12 +215,10 @@ async function updateSpeakers() {
     speaker.replaceChildren(new Option(defaultDevice?.label || 'System default', ''),
       ...alternatives.map((device, index) => new Option(device.label || 'Output ' + (index + 2), device.deviceId)));
     speaker.disabled = alternatives.length === 0;
-    if (selectedSpeaker && !alternatives.some(device => device.deviceId === selectedSpeaker)) {
-      selectedSpeaker = '';
-      await liveCall?.setOutput('');
-    }
-    speaker.value = selectedSpeaker;
-    if (!selectedSpeaker) {
+    speaker.value = alternatives.some(device => device.deviceId === selectedSpeaker) ? selectedSpeaker : '';
+    if (speaker.value) {
+      outputStatus.textContent = 'Saved output selected. Use Test sound to check it.';
+    } else {
       outputStatus.textContent = /virtual audio|cable input|voicemeeter/i.test(defaultDevice?.label || '')
         ? 'Your default is a virtual audio device. Choose speakers or headphones for Sam.'
         : alternatives.length ? '' : 'Start a call to make more audio outputs available.';
@@ -235,6 +237,7 @@ speaker.addEventListener('change', async () => {
   try {
     await liveCall?.setOutput(deviceId);
     selectedSpeaker = deviceId;
+    try { localStorage.setItem(speakerPreference, deviceId); } catch (_) {}
     outputStatus.textContent = 'Output selected. Use Test sound to check it.';
   } catch (_) {
     speaker.value = selectedSpeaker;
@@ -248,11 +251,23 @@ testSound.disabled = !AudioOutputContext;
 testSound.addEventListener('click', async () => {
   testSound.disabled = true;
   let audio;
+  let playback;
   try {
     audio = new AudioOutputContext();
     const started = audio.resume();
-    if (selectedSpeaker) await Promise.all([started, audio.setSinkId(selectedSpeaker)]);
-    else await started;
+    const deviceId = speaker.value;
+    let destination = audio.destination;
+    if (usesMediaOutput) {
+      destination = audio.createMediaStreamDestination();
+      playback = new Audio();
+      playback.srcObject = destination.stream;
+      if (deviceId) await playback.setSinkId(deviceId);
+      await Promise.all([started, playback.play()]);
+    } else if (deviceId) {
+      await Promise.all([started, audio.setSinkId(deviceId)]);
+    } else {
+      await started;
+    }
     const tone = audio.createOscillator();
     const gain = audio.createGain();
     const now = audio.currentTime;
@@ -260,16 +275,18 @@ testSound.addEventListener('click', async () => {
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(0.08, now + 0.04);
     gain.gain.linearRampToValueAtTime(0, now + 0.45);
-    tone.connect(gain).connect(audio.destination);
+    tone.connect(gain).connect(destination);
     await new Promise(resolve => {
       tone.onended = resolve;
       tone.start(now);
       tone.stop(now + 0.45);
     });
-    outputStatus.textContent = 'Test tone played on the selected output.';
+    outputStatus.textContent = 'If you didn’t hear the tone, try another output or check your volume.';
   } catch (_) {
     outputStatus.textContent = 'Couldn’t play the tone on that output. Try a different device.';
   } finally {
+    playback?.pause();
+    if (playback) playback.srcObject = null;
     await audio?.close().catch(() => {});
     testSound.disabled = false;
   }
@@ -279,9 +296,11 @@ liveAudio.addEventListener('click', async () => {
   const call = liveCall;
   try {
     if (await call?.enableSound() && liveCall === call) {
-      liveAudio.hidden = true;
-      liveStatus.textContent = 'Audio is on. Ask in English or Hindi.';
       liveEnd.focus();
+      liveAudio.hidden = true;
+      liveStatus.textContent = 'You’re connected. Ask in English or Hindi.';
+    } else if (liveCall === call) {
+      liveStatus.textContent = 'Couldn’t start sound. Check Speakers and sound test below.';
     }
   } catch (_) {
     if (liveCall === call) liveStatus.textContent = 'Your browser couldn’t start audio. Try again or use the text demo.';
@@ -310,8 +329,16 @@ liveStart.addEventListener('click', async () => {
         if (!current()) return;
         clearTimeout(connectTimeout);
         liveEnd.textContent = 'Hang up';
-        setLiveState('connected', 'On the line', 'You’re connected. Ask in English or Hindi.');
-        if (!soundOn) showSoundControl();
+        setLiveState('connected', 'On the line', soundOn === null
+          ? 'Waiting for Sam’s audio…'
+          : 'You’re connected. Ask in English or Hindi.');
+        if (soundOn === false) showSoundControl();
+      },
+      soundReady() {
+        if (!current()) return;
+        if (document.activeElement === liveAudio) liveEnd.focus();
+        liveAudio.hidden = true;
+        liveStatus.textContent = 'You’re connected. Ask in English or Hindi.';
       },
       soundNeeded() {
         if (current()) showSoundControl();
@@ -342,10 +369,16 @@ liveStart.addEventListener('click', async () => {
     connectTimeout = setTimeout(() => {
       if (current()) liveFinished('Audio did not connect. Check microphone access or try the text demo.', 'error');
     }, 35000);
-    await call.start(config, async () => {
+    await call.start(config, async (mediaOutput = false) => {
+      usesMediaOutput = mediaOutput;
       if (selectedSpeaker) {
         try { await call.setOutput(selectedSpeaker); }
-        catch (_) { outputStatus.textContent = 'That device is unavailable. Sam will use the system output.'; }
+        catch (_) {
+          voiceOutput.open = true;
+          await updateSpeakers();
+          outputStatus.textContent = 'Your saved output is unavailable. Sam is using the system output.';
+          return;
+        }
       }
       if (voiceOutput.open) void updateSpeakers();
     });
