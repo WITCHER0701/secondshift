@@ -1,6 +1,56 @@
 .case-intro { padding: 32px 0 22px; }
 .case-intro h1 { max-width: none; font-size: clamp(38px, 6vw, 68px); }
 
+.case-result { margin-bottom: 18px; }
+.case-result-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+.case-result-intro h2 { margin-top: 0; }
+.case-result-intro p { max-width: 63ch; }
+.case-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+}
+.case-comparison figure {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f7f8f4;
+}
+.case-comparison img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  background: white;
+}
+.case-post-preview { position: relative; display: block; }
+.case-post-preview:focus-visible { outline-offset: -4px; }
+.case-post-preview span {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: white;
+  font-size: 13px;
+  font-weight: 680;
+}
+.case-post-preview:hover span { text-decoration: underline; }
+.case-comparison figcaption { padding: 13px 15px 15px; }
+.case-comparison figcaption p { margin-top: 3px; font-size: 14px; }
+
 .pipeline {
   --frame: #38594b;
   --canvas: #11251d;
@@ -192,6 +242,7 @@
 }
 
 @media (max-width: 580px) {
+  .case-comparison { grid-template-columns: minmax(0, 1fr); }
   .pipeline { border-radius: 16px; }
   .pipeline-toolbar { align-items: start; flex-direction: column; gap: 10px; }
   .pipeline-toolbar, .pipeline-inspector, .pipeline-footnote { padding-inline: 14px; }

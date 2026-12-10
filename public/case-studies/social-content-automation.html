@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SecondShift client case study on using n8n to create branded social content from product images, review it in Telegram, and publish approved posts to Instagram.">
+  <meta name="description" content="See how SecondShift’s n8n Auto Poster turned a wearable product reference into a lifestyle post, sent it to Telegram for review, and published it to Instagram.">
   <meta name="theme-color" content="#f0f1eb">
   <title>Social Content Automation Case Study | SecondShift</title>
   <link rel="canonical" href="https://www.secondshift.space/case-studies/social-content-automation.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=devices">
-  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=workflows">
+  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=client-example">
   <script src="/case-studies/social-content-workflow.js?v=pipeline" defer></script>
 </head>
 <body>
@@ -26,10 +26,38 @@
   <main class="page" id="main">
     <article aria-labelledby="case-title">
       <header class="page-intro case-intro">
-        <p class="eyebrow">E-commerce case study</p>
-        <h1 id="case-title">Social content automation</h1>
-        <p class="intro-copy">n8n turns product photos into branded posts, waits for Telegram approval, and sends approved drafts to Instagram.</p>
+        <p class="eyebrow">Auto Poster · Client case study</p>
+        <h1 id="case-title">From product photo to Instagram.</h1>
+        <p class="intro-copy">I built an n8n workflow for a wearable brand that creates lifestyle visuals and captions from its existing product photos. The team reviews each draft in Telegram before it goes live.</p>
       </header>
+      <section class="site-panel case-result" id="client-result" aria-labelledby="client-result-title">
+        <div class="case-result-intro">
+          <div>
+            <h2 id="client-result-title">One product, two images.</h2>
+            <p>The starting point was a storefront image of a blush-pink, screenless fitness band with a woven strap and silver clasp. The workflow placed it in a morning scene and wrote a caption to match.</p>
+          </div>
+          <a class="site-button" href="#workflow">Try the workflow <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="case-comparison">
+          <figure>
+            <img src="/case-studies/wearable-reference.webp" width="720" height="720" alt="Blush-pink woven fitness band on a white background, with the clasp engraving obscured" decoding="async">
+            <figcaption>
+              <strong>Storefront reference</strong>
+              <p>The product image supplied to the automation.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <a class="case-post-preview" href="/case-studies/wearable-instagram-post.webp" aria-label="View the full anonymized Instagram screenshot">
+              <img src="/case-studies/wearable-instagram-post.webp" width="720" height="1195" alt="The pink band on a wrist in a soft-lit morning scene" decoding="async">
+              <span aria-hidden="true">View full post ↗</span>
+            </a>
+            <figcaption>
+              <strong>Published Instagram post</strong>
+              <p>The generated lifestyle visual went live after Telegram approval. The client’s branding is obscured in this showcase.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
       <section class="pipeline" id="workflow" aria-labelledby="services">
         <header class="pipeline-toolbar">
           <div>
