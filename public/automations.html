@@ -3,79 +3,312 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore SecondShift automation services and demos for social publishing, lead response, voice reception, reviews, and content planning.">
-  <meta name="theme-color" content="#f5f4f8">
-  <title>Automation Services &amp; Demos | SecondShift</title>
-  <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css">
+  <meta name="description" content="Explore SecondShift’s Social Manager &amp; Auto Poster, AI Voice Receptionist, and Website Development services. Try an example of each.">
+  <meta name="theme-color" content="#f0f1eb">
+  <title>Services &amp; Demos | SecondShift</title>
+  <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css?v=devices">
 </head>
-<body>
+<body class="catalog">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <a class="brand" href="/"><img src="/site-icon.svg?v=grid" width="36" height="36" alt="">SecondShift</a>
     <nav aria-label="Main navigation">
-      <a href="/automations.html" aria-current="page">Demos</a>
-      <a href="/voice.html">Voice Lab</a>
+      <a href="/automations.html" aria-current="page">Services</a>
+      <a href="/work.html">Work</a>
+      <a class="site-voice-nav" href="/voice.html">Voice Lab</a>
       <a class="header-cta" href="/deal.html">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main class="page" id="main">
     <header class="page-intro">
-      <p class="eyebrow">SecondShift demos</p>
-      <h1>Try the automations.</h1>
-      <p class="intro-copy">Start with a task your business does every week. Use sample data in the test drives, or start a live call with Sam in Voice Lab.</p>
+      <h1>Services you can try.</h1>
+      <p class="intro-copy">Create a sample social post, call Sam live, or try a responsive website preview. See what each service includes before you enquire.</p>
     </header>
-    <section class="site-panel case-feature" aria-labelledby="social-service-title">
-      <div>
-        <p class="eyebrow">Custom automation service</p>
-        <h2 id="social-service-title">Social content automation</h2>
-        <p>Generate lifestyle images and draft captions from product references, apply your branding, and approve posts in Telegram before publishing to Instagram.</p>
+    <section class="service-explorer" aria-label="Explore SecondShift services">
+      <div class="service-tabs" aria-label="Services">
+        <a id="tab-social" href="#service-social">Social Manager &amp; Auto Poster</a>
+        <a id="tab-voice" href="#service-voice">Voice receptionist</a>
+        <a id="tab-web" href="#service-web">Website development</a>
       </div>
-      <div class="site-actions">
-        <a class="site-button site-button-primary" href="/deal.html?auto=social-content-publishing">Enquire about this service <span aria-hidden="true">↗</span></a>
-        <a class="site-text-link" href="/case-studies/social-content-automation.html#workflow">Try the workflow</a>
-      </div>
-    </section>
-    <section class="site-grid demo-grid" aria-label="Automation demos">
-      <article class="site-panel">
-        <p class="eyebrow">Sales</p>
-        <h2>Lead response</h2>
-        <p>See how a new enquiry is qualified, turned into a draft reply, and routed to the next step.</p>
-        <p class="catalog-price" data-price-for="lead-responder" hidden></p>
-        <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=lead-responder">Test lead response <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=lead-responder">Enquire</a></div>
+
+      <article class="service-workflow" id="service-voice">
+        <header class="service-heading">
+          <div><p class="eyebrow">Live demo · Customer calls</p><h2>AI voice receptionist</h2></div>
+          <p class="catalog-price" data-price-for="voice-agent" hidden></p>
+        </header>
+        <p class="service-example">A customer calls your shop after closing to ask about an appointment.</p>
+        <ol class="service-track" aria-label="Voice receptionist steps">
+          <li><details name="voice-steps"><summary><span>Trigger</span><strong>Customer calls</strong></summary><p>An incoming call reaches the receptionist through your configured phone line.</p></details></li>
+          <li><details name="voice-steps"><summary><span>Agent</span><strong>Answers the question</strong></summary><p>The agent uses your business hours, services, and instructions to respond.</p></details></li>
+          <li><details name="voice-steps"><summary><span>Handover</span><strong>Captures the next step</strong></summary><p>Appointment enquiries can be sent to your team or handled by a connected calendar if booking is part of the build.</p></details></li>
+        </ol>
+        <footer class="service-delivery">
+          <div><h3>What your business gets</h3><p>A receptionist configured with your business information, call-handling rules, and an agreed handover or booking workflow.</p></div>
+          <div class="service-actions"><a class="site-button site-button-primary" href="/voice.html#live-demo">Call Sam live <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=voice-agent">Enquire</a></div>
+        </footer>
       </article>
-      <article class="site-panel site-panel-dark">
-        <p class="eyebrow">Operations · Live call</p>
-        <h2>AI voice receptionist</h2>
-        <p>Talk to Sam about answering calls after hours, taking messages, or booking customers in.</p>
-        <p class="catalog-price" data-price-for="voice-agent" hidden></p>
-        <div class="site-actions"><a class="site-button site-button-primary" href="/voice.html">Open Voice Lab <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=voice-agent">Enquire</a></div>
+
+      <article class="service-workflow" id="service-social">
+        <header class="service-heading">
+          <div><p class="eyebrow">Social automation</p><h2>Social Manager &amp; Auto Poster</h2></div>
+        </header>
+        <p class="service-example">Turn the products you sell or the services you offer into branded posts, then send the drafts to your team for approval before they go live.</p>
+        <ol class="service-track" aria-label="Social Manager steps">
+          <li><details name="social-steps"><summary><span>Input</span><strong>Add a product or service</strong></summary><p>The agent uses your offer details, reference images, and brand guidelines.</p></details></li>
+          <li><details name="social-steps"><summary><span>Creative</span><strong>Draft a branded post</strong></summary><p>The agent prepares a visual and writes a caption with a call to action that fits what you sell.</p></details></li>
+          <li><details name="social-steps"><summary><span>Approval</span><strong>Review and publish</strong></summary><p>Your team can approve or decline in Telegram. Approved drafts publish to the connected Instagram account, where publishing is configured, and the workflow logs the result.</p></details></li>
+        </ol>
+        <section class="offer-demo" aria-labelledby="offer-title" hidden>
+          <div>
+            <h3 id="offer-title">Try the Social Manager</h3>
+            <p id="offer-note">Use a sample product or service. This demo previews the post and simulates publishing.</p>
+            <form id="offer-form" aria-describedby="offer-note">
+              <label for="offer-type">Offer type</label>
+              <select id="offer-type"><option value="product">Product</option><option value="service">Service</option></select>
+              <label for="offer-name">Product or service name</label>
+              <input id="offer-name" value="Single-origin coffee" maxlength="70" required>
+              <button class="site-button" type="submit">Create sample post</button>
+            </form>
+          </div>
+          <div class="offer-output">
+            <article class="offer-post" hidden>
+              <header><img src="/site-icon.svg?v=grid" width="26" height="26" alt=""><span>Sample business</span></header>
+              <div class="offer-art"><span id="offer-art-type"></span><strong id="offer-art-title"></strong></div>
+              <p id="offer-caption"></p>
+              <button class="site-button" id="offer-approve" type="button">Approve and simulate posting</button>
+            </article>
+            <p id="offer-status" role="status">Create a post to preview the draft.</p>
+          </div>
+        </section>
+        <footer class="service-delivery">
+          <div><h3>What your business gets</h3><p>An offer-to-post workflow with branded drafts, a human approval step, an Instagram publishing connection, and a record of each outcome.</p></div>
+          <div class="service-actions"><a class="site-button site-button-primary" href="/case-studies/social-content-automation.html#workflow">Run the client case study <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=social-content-publishing">Enquire</a></div>
+        </footer>
       </article>
-      <article class="site-panel">
-        <p class="eyebrow">Operations</p>
-        <h2>Review requests</h2>
-        <p>Follow a sample customer from a completed sale to a review invitation.</p>
-        <p class="catalog-price" data-price-for="review-automation" hidden></p>
-        <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=review-automation">Test review requests <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=review-automation">Enquire</a></div>
-      </article>
-      <article class="site-panel">
-        <p class="eyebrow">Marketing</p>
-        <h2>Content planning</h2>
-        <p>Turn one business update into a set of draft social posts you can review before publishing.</p>
-        <p class="catalog-price" data-price-for="content-engine" hidden></p>
-        <div class="site-actions"><a class="site-button site-button-primary" href="/test-drive.html?auto=content-engine">Test content planning <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/deal.html?auto=content-engine">Enquire</a></div>
+
+      <article class="service-workflow" id="service-web">
+        <header class="service-heading">
+          <div><p class="eyebrow">Design &amp; development</p><h2>Website Development</h2></div>
+        </header>
+        <p class="service-example">A fast, responsive site built around your brand, with clear service pages and a way for customers to get in touch.</p>
+        <section class="web-showcase" aria-labelledby="web-showcase-title">
+          <header class="web-showcase-header">
+            <div><h3 id="web-showcase-title">Watch a website take shape</h3><p>Pick a device to build a sample page on its screen.</p></div>
+            <fieldset class="web-mode">
+              <legend class="visually-hidden">Website preview size</legend>
+              <label><input type="radio" name="preview-size" value="desktop" checked> Desktop</label>
+              <label><input type="radio" name="preview-size" value="phone"> Phone</label>
+            </fieldset>
+          </header>
+          <div class="web-controls">
+            <fieldset class="web-mode">
+              <legend class="visually-hidden">Choose a sample website</legend>
+              <label><input type="radio" name="web-example" value="detailing" checked> Mobile detailing</label>
+              <label><input type="radio" id="web-example-studio" name="web-example" value="studio"> Appointment studio</label>
+            </fieldset>
+            <button id="web-replay" class="site-button" type="button" hidden>Replay build</button>
+          </div>
+          <div class="web-device">
+            <div class="web-frame" tabindex="0" role="region" aria-label="Sample website screen">
+              <div class="web-canvas web-example-detailing">
+                <div class="web-brand"><span class="web-mark" aria-hidden="true">N</span>Northline Detail</div>
+                <div class="web-hero">
+                  <div><strong>Car detailing that comes to you.</strong><p>Interior and exterior care at your home or workplace.</p><span class="web-cta">Request a quote</span></div>
+                  <div class="web-summary"><strong>Detailing packages</strong><p>Interior detail</p><p>Exterior detail</p><p>Full detail</p></div>
+                </div>
+                <section class="web-reviews">
+                  <h4>Sample review layout</h4>
+                  <div class="web-review-grid">
+                    <blockquote>“The quote made it clear what was included.”</blockquote>
+                    <blockquote>“It was easy to arrange a visit at home.”</blockquote>
+                  </div>
+                </section>
+              </div>
+              <div class="web-canvas web-example-studio">
+                <div class="web-brand"><span class="web-mark" aria-hidden="true">J</span>Juniper Studio</div>
+                <div class="web-hero">
+                  <div><strong>Make time for a fresh cut.</strong><p>Find the right service and ask about your next appointment.</p><span class="web-cta">Enquire about a visit</span></div>
+                  <div class="web-summary"><strong>Studio appointments</strong><p>Cut &amp; finish</p><p>Colour consultation</p><p>Styling session</p></div>
+                </div>
+                <section class="web-reviews">
+                  <h4>Sample review layout</h4>
+                  <div class="web-review-grid">
+                    <blockquote>“I could compare services before asking for an appointment.”</blockquote>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <p class="web-build-status" id="web-build-status" role="status"></p>
+        </section>
+        <ol class="service-track" aria-label="Website development steps">
+          <li><details name="web-steps"><summary><span>Plan</span><strong>Map your pages</strong></summary><p>We agree on your audience, services, key pages, and the action visitors should take.</p></details></li>
+          <li><details name="web-steps"><summary><span>Build</span><strong>Design and develop</strong></summary><p>We build the pages and enquiry flow, then test them on desktop and mobile.</p></details></li>
+          <li><details name="web-steps"><summary><span>Launch</span><strong>Publish and hand over</strong></summary><p>We help connect the agreed domain and hosting setup and show you how to manage your site.</p></details></li>
+        </ol>
+        <footer class="service-delivery">
+          <div><h3>What your business gets</h3><p>A responsive site with the agreed pages, brand styling, a contact or enquiry flow, and launch support.</p></div>
+          <div class="service-actions"><a class="site-button site-button-primary" href="/deal.html?auto=website-development">Enquire about a website <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/work.html">See client websites</a></div>
+        </footer>
       </article>
     </section>
   </main>
   <footer class="page page-footer">
     <p>SecondShift · Built by Rishi Raj Singh</p>
     <nav aria-label="Footer">
-      <a href="/automations.html">Demos</a>
+      <a href="/automations.html">Services</a>
+      <a href="/work.html">Work</a>
       <a href="/process.html">How it works</a>
       <a href="/rishi.html">About</a>
     </nav>
   </footer>
   <script>
+    const serviceTabs = document.querySelector('.service-tabs');
+    const serviceLinks = Array.from(serviceTabs.querySelectorAll('a'));
+    const servicePanels = serviceLinks.map(link => document.getElementById(link.hash.slice(1)));
+    const webPanel = document.getElementById('service-web');
+    const websiteDemo = webPanel.querySelector('.web-showcase');
+    const webDevice = websiteDemo.querySelector('.web-device');
+    const webBuildStatus = document.getElementById('web-build-status');
+    const webReplay = document.getElementById('web-replay');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let webAnimations = [];
+
+    if (new URLSearchParams(location.search).get('example') === 'studio') {
+      document.getElementById('web-example-studio').checked = true;
+    }
+
+    function stopWebsiteBuild() {
+      webAnimations.forEach(animation => animation.cancel());
+      webAnimations = [];
+    }
+
+    async function playWebsiteBuild() {
+      stopWebsiteBuild();
+      if (webPanel.hidden) return;
+
+      const phone = websiteDemo.querySelector('input[name="preview-size"]:checked').value === 'phone';
+      const deviceName = phone ? 'Phone' : 'Desktop';
+      const readyMessage = deviceName + ' preview ready.';
+      if (reduceMotion.matches || typeof webDevice.animate !== 'function') {
+        webBuildStatus.textContent = readyMessage;
+        return;
+      }
+
+      webBuildStatus.textContent = 'Building the ' + deviceName.toLowerCase() + ' preview…';
+      const studio = document.getElementById('web-example-studio').checked;
+      const canvas = websiteDemo.querySelector(studio ? '.web-example-studio' : '.web-example-detailing');
+      const stages = [webDevice, ...canvas.querySelectorAll('.web-brand, .web-hero > div, .web-reviews')];
+      const animations = stages.map((stage, index) => stage.animate(
+        [{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 250, delay: 175 * index, easing: 'ease-out', fill: 'backwards' }
+      ));
+      webAnimations = animations;
+      await Promise.allSettled(animations.map(animation => animation.finished));
+      if (webAnimations === animations) webBuildStatus.textContent = readyMessage;
+    }
+
+    webReplay.hidden = false;
+    webReplay.addEventListener('click', playWebsiteBuild);
+    websiteDemo.addEventListener('change', event => {
+      if (event.target.matches('input[type="radio"]')) playWebsiteBuild();
+    });
+    reduceMotion.addEventListener('change', playWebsiteBuild);
+
+    serviceTabs.setAttribute('role', 'tablist');
+    serviceLinks.forEach((link, index) => {
+      link.setAttribute('role', 'tab');
+      link.setAttribute('aria-controls', servicePanels[index].id);
+      servicePanels[index].setAttribute('role', 'tabpanel');
+      servicePanels[index].setAttribute('aria-labelledby', link.id);
+      servicePanels[index].tabIndex = 0;
+    });
+
+    function showService(index) {
+      serviceLinks.forEach((link, candidate) => {
+        const active = candidate === index;
+        link.setAttribute('aria-selected', String(active));
+        link.tabIndex = active ? 0 : -1;
+        servicePanels[candidate].hidden = !active;
+      });
+      if (servicePanels[index] === webPanel) playWebsiteBuild();
+      else stopWebsiteBuild();
+    }
+    function showLinkedService() {
+      showService(Math.max(0, serviceLinks.findIndex(link => link.hash === location.hash)));
+    }
+    function selectService(index) {
+      showService(index);
+      history.replaceState(null, '', serviceLinks[index].hash);
+    }
+    serviceLinks.forEach((link, index) => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        selectService(index);
+      });
+      link.addEventListener('keydown', event => {
+        const last = serviceLinks.length - 1;
+        const choices = { ArrowLeft: index === 0 ? last : index - 1, ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last, ' ': index };
+        if (!Object.hasOwn(choices, event.key)) return;
+        event.preventDefault();
+        const selected = choices[event.key];
+        selectService(selected);
+        serviceLinks[selected].focus();
+      });
+    });
+    window.addEventListener('hashchange', showLinkedService);
+    showLinkedService();
+
+    const offerDemo = document.querySelector('.offer-demo');
+    const offerForm = document.getElementById('offer-form');
+    const offerType = document.getElementById('offer-type');
+    const offerName = document.getElementById('offer-name');
+    const offerPost = document.querySelector('.offer-post');
+    const offerStatus = document.getElementById('offer-status');
+    const approvePost = document.getElementById('offer-approve');
+    const sampleOffers = {
+      product: 'Single-origin coffee',
+      service: 'Mobile car detailing',
+    };
+
+    function resetOfferPreview() {
+      offerName.setCustomValidity('');
+      if (!offerPost.hidden && offerPost.contains(document.activeElement)) offerName.focus();
+      offerPost.hidden = true;
+      offerStatus.textContent = 'Create a post to preview the draft.';
+    }
+
+    offerType.addEventListener('change', () => {
+      offerName.value = sampleOffers[offerType.value];
+      resetOfferPreview();
+    });
+    offerName.addEventListener('input', resetOfferPreview);
+    offerForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = offerName.value.trim();
+      if (!name) {
+        offerName.setCustomValidity('Enter a product or service name.');
+        offerName.reportValidity();
+        return;
+      }
+      const product = offerType.value === 'product';
+      document.getElementById('offer-art-type').textContent = product ? 'Product spotlight' : 'Service spotlight';
+      document.getElementById('offer-art-title').textContent = name;
+      document.getElementById('offer-caption').textContent = product
+        ? `Meet ${name}. Want to know more or check availability? Message us to place an order.`
+        : `Looking for ${name}? Message us to ask what’s included and find an appointment that works for you.`;
+      approvePost.disabled = false;
+      offerPost.hidden = false;
+      offerStatus.textContent = 'Draft ready for your approval.';
+    });
+    approvePost.addEventListener('click', () => {
+      approvePost.disabled = true;
+      offerStatus.textContent = 'Approved and published in the demo. Nothing was sent to Instagram.';
+    });
+    offerDemo.hidden = false;
+
     fetch('/api/automations').then(response => {
       if (!response.ok) throw new Error('Pricing unavailable');
       return response.json();

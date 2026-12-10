@@ -354,29 +354,28 @@ app.use((req, res, next) => {
 // never fetches it, so don't serve it (it carries tunnel URLs + the embed token).
 app.use('/dograh-endpoints.json', (req, res) => res.status(404).end());
 
-// HTML must always revalidate (etag → 304 when unchanged, fresh when edited);
-// hashed/static assets can cache. Prevents visitors getting stale pages.
+const previewablePublicPages = new Set(['index.html', 'voice.html', 'automations.html']);
+const voiceArtwork = new Set(['voice-studio.webp', 'sam-orb.webp']);
+
 app.use(express.static(path.join(__dirname, 'public'), {
   index: false, // '/' must fall through to the geo-stamping handler below
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    const file = path.basename(filePath);
+    if (previewablePublicPages.has(file)) res.setHeader('Cache-Control', 'public, max-age=60');
+    else if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    else if (voiceArtwork.has(file)) res.setHeader('Cache-Control', 'public, max-age=86400');
     // hashed bundle files are immutable — a new build gets a new name
     else if (filePath.includes(path.join('assets', 'index-'))) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   },
 }));
 
-// Root serves the new React UI. The pre-2026-10 landing page stays reachable
-// at /index-old.html for instant comparison/rollback (hidden, not linked).
+// The homepage has the same markup for every visitor. Keep its optional country
+// cookie out of shared caches while allowing browser cache hits and revalidation.
 app.get('/', (req, res) => {
-  // Stamp Cloudflare's visitor country into a JS-readable cookie. res.sendFile
-  // resets headers, so stream the file with fs and set our cookie first.
   const cc = String(req.headers['cf-ipcountry'] || '').toUpperCase();
   if (cc && /^[A-Z]{2}$/.test(cc)) res.setHeader('Set-Cookie', 'ss-country-geo=' + cc + '; Path=/; Max-Age=86400; SameSite=Lax');
-  res.setHeader('Content-Type', 'text/html; charset=UTF-8');
-  res.setHeader('Cache-Control', 'no-cache');
-  const stream = fs.createReadStream(path.join(__dirname, 'public', 'index.html'));
-  stream.on('error', () => res.status(500).end());
-  stream.pipe(res);
+  res.setHeader('Cache-Control', 'private, max-age=60');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'), { cacheControl: false });
 });
 
 // Named SPA routes — the React UI is a single page with in-page anchors, so

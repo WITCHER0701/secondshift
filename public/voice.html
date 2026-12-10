@@ -4,47 +4,111 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Talk to Sam, the SecondShift voice agent. Try a question about automations, pricing, or how an agent could help your business.">
-  <meta name="theme-color" content="#f5f4f8">
+  <meta name="theme-color" content="#f0f1eb">
   <title>Voice Lab | SecondShift</title>
-  <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/voice.css?v=output">
-  <script src="/voice-transport.js?v=audio-output" defer></script>
-  <script src="/voice-demo.js?v=audio-output" defer></script>
+  <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css?v=devices">
+  <link rel="stylesheet" href="/voice.css?v=speech">
+  <link rel="stylesheet" href="/voice-story.css?v=brand">
+  <script src="/voice-story.js?v=studio" defer></script>
+  <script src="/voice-transport.js?v=speech" defer></script>
+  <script src="/voice-demo.js?v=speech" defer></script>
 </head>
-<body>
+<body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <a class="brand" href="/"><img src="/site-icon.svg?v=grid" width="36" height="36" alt="">SecondShift</a>
     <nav aria-label="Main navigation">
-      <a href="/automations.html">Demos</a>
-      <a href="/voice.html" aria-current="page">Voice Lab</a>
+      <a href="/automations.html">Services</a>
+      <a href="/work.html">Work</a>
+      <a class="site-voice-nav" href="/voice.html" aria-current="page">Voice Lab</a>
       <a class="header-cta" href="/deal.html?auto=voice-agent">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
-  <main class="page" id="main">
-    <header class="page-intro">
-      <p class="eyebrow">SecondShift Voice Lab</p>
-      <h1>Talk to Sam.</h1>
-      <p class="intro-copy">Talk to our AI voice agent in English or Hindi. You can switch languages during the call.</p>
-    </header>
+  <main class="page voice-page" id="main">
+    <section class="call-story" aria-labelledby="story-title" data-scene="ring">
+      <div class="call-stage">
+        <div class="call-story-copy">
+          <p class="eyebrow">SecondShift Voice Lab</p>
+          <h1 id="story-title">Meet Sam,<br>your AI <span>receptionist.</span></h1>
+          <p class="story-caption">See how Sam handles an incoming call, then try the live demo in English or Hindi.</p>
+          <a class="story-cta" href="#live-demo">Try Sam live <span aria-hidden="true">↓</span></a>
+          <div class="story-steps" aria-hidden="true">
+            <ol class="story-progress"><li></li><li></li><li></li></ol>
+            <p data-story-step="ring">A customer calls</p>
+            <p data-story-step="answer">Sam picks up</p>
+            <p data-story-step="invite">Your turn</p>
+          </div>
+        </div>
 
+        <div class="phone-set" aria-hidden="true">
+          <div class="phone-shadow"></div>
+          <div class="story-phone">
+            <div class="phone-shell">
+              <div class="phone-rail phone-rail-left"></div>
+              <div class="phone-rail phone-rail-right"></div>
+              <div class="phone-face">
+              <div class="phone-screen">
+                <div class="phone-leds"><span class="phone-reception"></span><span class="phone-battery"></span></div>
+                <div class="phone-camera"></div>
+                <div class="phone-scene phone-ring">
+                  <p class="phone-label">Incoming call</p>
+                  <div class="caller-profile">
+                    <span class="caller-avatar"></span>
+                    <strong>Customer</strong>
+                  </div>
+                  <div class="phone-controls">
+                    <div><span class="decline"><i class="handset"></i></span>Decline</div>
+                    <div><span class="answer"><i class="handset"></i></span>Answer</div>
+                  </div>
+                </div>
+                <div class="phone-scene phone-answer">
+                  <p class="phone-label"><span></span> Call connected</p>
+                  <div class="agent-profile">
+                    <div class="phone-wave signal"><i></i><i></i><i></i><i></i><i></i></div>
+                    <strong>Sam</strong>
+                    <p>AI receptionist</p>
+                  </div>
+                  <p class="phone-reply">“Hi, thanks for calling. How can I help?”</p>
+                </div>
+                <div class="phone-scene phone-invite">
+                  <div class="phone-orb"><img class="sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async"></div>
+                  <strong>Your turn</strong>
+                  <p>Try a live call with Sam</p>
+                </div>
+                <div class="phone-home"></div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="live-demo" id="live-demo" aria-labelledby="live-title" tabindex="-1">
+      <header class="live-intro">
+        <h2 id="live-title">Try Sam live</h2>
+        <p>Tap Call Sam and allow microphone access. You can switch between English and Hindi in the same call.</p>
+      </header>
     <div class="voice-grid">
       <section class="voice-console" aria-labelledby="live-heading" data-state="idle">
         <div class="console-top">
-          <span id="live-heading">SecondShift assistant</span>
+          <span id="live-heading">Sam <span>· AI receptionist</span></span>
           <span class="line-state" id="line-state"><span aria-hidden="true"></span><span id="line-label">Ready to try</span></span>
         </div>
 
         <div class="call-art" aria-hidden="true">
-          <div class="call-orb">
-            <div class="signal"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
+          <img class="call-orb sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async">
+        </div>
+
+        <div class="suggestion">
+          <p class="suggestion-label">Try saying</p>
+          <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“What kinds of tasks can SecondShift automate?”</p>
         </div>
 
         <div class="call-actions">
-          <button id="live-start" type="button" class="primary" aria-describedby="live-demo-notice">Call Sam <span aria-hidden="true">↗</span></button>
+          <button id="live-start" type="button" class="primary" aria-describedby="live-demo-notice"><span class="mic-mark" aria-hidden="true"></span>Call Sam</button>
           <button id="live-audio" type="button" class="primary" hidden>Enable sound</button>
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
           <p id="live-status" role="status">Uses your microphone during the call.</p>
@@ -63,7 +127,7 @@
 
       <section class="scenario-panel" aria-labelledby="scenarios-heading">
         <fieldset>
-          <legend id="scenarios-heading">Try a conversation</legend>
+          <legend id="scenarios-heading">What to ask Sam</legend>
           <div class="scenario-list">
             <label class="scenario">
               <input type="radio" name="scenario" value="overview" checked data-prompt="What kinds of tasks can SecondShift automate?">
@@ -83,13 +147,9 @@
             </label>
           </div>
         </fieldset>
-
-        <div class="suggestion">
-          <p class="suggestion-label">Try saying</p>
-          <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“What kinds of tasks can SecondShift automate?”</p>
-        </div>
       </section>
     </div>
+    </section>
 
     <div class="voice-options-panel">
       <details class="extra" id="text-demo">
@@ -136,7 +196,8 @@
   <footer class="page page-footer">
     <p>SecondShift · Built by Rishi Raj Singh</p>
     <nav aria-label="Footer">
-      <a href="/automations.html">Demos</a>
+      <a href="/automations.html">Services</a>
+      <a href="/work.html">Work</a>
       <a href="/process.html">How it works</a>
       <a href="/rishi.html">About</a>
     </nav>

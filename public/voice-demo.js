@@ -181,6 +181,7 @@ function liveFinished(message, state = 'idle') {
   live = false;
   liveCall?.stop();
   liveCall = undefined;
+  delete consolePanel.dataset.speaking;
   liveAudio.hidden = true;
   setLiveState(state, state === 'error' ? 'Call unavailable' : 'Ready to try', message);
   const restoreFocus = [liveEnd, liveAudio].includes(document.activeElement);
@@ -343,6 +344,9 @@ liveStart.addEventListener('click', async () => {
       soundNeeded() {
         if (current()) showSoundControl();
       },
+      speechActivity(speaking) {
+        if (current()) consolePanel.toggleAttribute('data-speaking', speaking);
+      },
       error(message) {
         if (current()) liveFinished(message, 'error');
       },
@@ -361,8 +365,8 @@ liveStart.addEventListener('click', async () => {
       return;
     }
     if (config.transport === 'dograh-cloud') {
-      localCall.stop();
-      liveCall = new SecondShiftCloudVoiceTransport(events);
+      // Keep the audio context unlocked by the original call-button press.
+      liveCall = new SecondShiftCloudVoiceTransport(events, localCall.context);
     }
     const call = liveCall;
     setLiveState('connecting', 'Connecting', 'Allow microphone access if your browser asks.');

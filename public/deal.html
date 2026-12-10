@@ -3,27 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tell SecondShift what you want to automate and which demo you tried.">
-  <meta name="theme-color" content="#f5f4f8">
+  <meta name="description" content="Enquire about SecondShift’s social automation, AI voice receptionist, or website development.">
+  <meta name="theme-color" content="#f0f1eb">
   <title>Project Enquiry | SecondShift</title>
-  <link rel="icon" href="/site-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css">
+  <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css?v=devices">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <a class="brand" href="/"><img src="/site-icon.svg?v=grid" width="36" height="36" alt="">SecondShift</a>
     <nav aria-label="Main navigation">
-      <a href="/automations.html">Demos</a>
-      <a href="/voice.html">Voice Lab</a>
+      <a href="/automations.html">Services</a>
+      <a href="/work.html">Work</a>
+      <a class="site-voice-nav" href="/voice.html">Voice Lab</a>
       <a class="header-cta" href="/deal.html" aria-current="page">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main class="page" id="main">
     <header class="page-intro">
       <p class="eyebrow">Project enquiry</p>
-      <h1>Let’s talk automation.</h1>
-      <p class="intro-copy">Tell Rishi what your team spends time on and which automation you’d like to explore.</p>
+      <h1>Tell us what you need.</h1>
+      <p class="intro-copy">Tell Rishi about your business and what you’d like to build.</p>
     </header>
     <div class="site-grid form-layout" id="dealLayout">
       <div class="site-panel">
@@ -50,8 +51,12 @@
         </div>
 
         <fieldset>
-          <legend>Which automations are you interested in? *</legend>
-          <div class="form-fields" id="autoPicker">Loading automations…</div>
+          <legend>Which services are you interested in? *</legend>
+          <div class="form-fields" id="autoPicker">
+            <label class="choice"><input type="checkbox" value="social-content-publishing">Social Manager &amp; Auto Poster</label>
+            <label class="choice"><input type="checkbox" value="voice-agent">AI Voice Receptionist</label>
+            <label class="choice"><input type="checkbox" value="website-development">Website Development</label>
+          </div>
         </fieldset>
 
         <div class="form-fields">
@@ -75,8 +80,8 @@
         </div>
 
         <div class="field">
-          <label for="fMsg">What should this automation do for your business?</label>
-          <textarea id="fMsg" maxlength="4000" placeholder="We complete ~40 brake jobs a month and have 14 Google reviews. We want the review automation live before the holidays…"></textarea>
+          <label for="fMsg">What would you like us to build?</label>
+          <textarea id="fMsg" maxlength="4000" placeholder="Tell us about your current site, calls, or social posting and what you’d like to improve."></textarea>
         </div>
 
         <button class="site-button site-button-primary" type="submit" id="submitBtn" disabled>Send my brief →</button>
@@ -86,8 +91,8 @@
       </div>
       <aside class="site-panel site-panel-dark">
         <h2>What happens next?</h2>
-        <p>Rishi reviews your brief and follows up about your current tools, the workflow you want to automate, and the scope of the build.</p>
-        <div class="site-actions"><a class="site-button" href="/automations.html">See the demos <span aria-hidden="true">↗</span></a></div>
+        <p>Rishi reviews your brief and follows up to understand your goals, your current tools, and the scope of the build.</p>
+        <div class="site-actions"><a class="site-button" href="/automations.html">Explore the services <span aria-hidden="true">↗</span></a></div>
       </aside>
     </div>
     <section class="site-panel" id="dealSuccess" tabindex="-1" hidden>
@@ -99,7 +104,8 @@
   <footer class="page page-footer">
     <p>SecondShift · Built by Rishi Raj Singh</p>
     <nav aria-label="Footer">
-      <a href="/automations.html">Demos</a>
+      <a href="/automations.html">Services</a>
+      <a href="/work.html">Work</a>
       <a href="/process.html">How it works</a>
       <a href="/rishi.html">About</a>
     </nav>
@@ -109,30 +115,9 @@
   const $ = (id) => document.getElementById(id);
   const urlParams = new URLSearchParams(location.search);
 
-  fetch('/api/automations').then(r => {
-    if (!r.ok) throw new Error('Catalog unavailable');
-    return r.json();
-  }).then(({ automations }) => {
-    const wanted = urlParams.get('auto');
-    const services = [...automations, {
-      slug: 'social-content-publishing',
-      name: 'Social content automation',
-    }];
-    const choices = services.map(automation => {
-      const label = document.createElement('label');
-      label.className = 'choice';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.value = automation.slug;
-      input.checked = automation.slug === wanted;
-      label.append(input, automation.name);
-      return label;
-    });
-    $('autoPicker').replaceChildren(...choices);
-    $('submitBtn').disabled = choices.length === 0;
-  }).catch(() => {
-    $('autoPicker').textContent = 'The automation list could not load. Refresh the page to try again.';
-  });
+  const wanted = urlParams.get('auto');
+  $('autoPicker').querySelectorAll('input').forEach(input => { input.checked = input.value === wanted; });
+  $('submitBtn').disabled = false;
 
   function showErrors(errors) {
     const box = $('formError');
@@ -145,7 +130,7 @@
     e.preventDefault();
     $('formError').hidden = true;
     const slugs = [...document.querySelectorAll('#autoPicker input:checked')].map(i => i.value);
-    if (!slugs.length) { showErrors(['Choose at least one automation.']); return; }
+    if (!slugs.length) { showErrors(['Choose at least one service.']); return; }
     const payload = {
       name: $('fName').value,
       email: $('fEmail').value,

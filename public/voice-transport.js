@@ -1,3 +1,62 @@
+function watchVoiceInput(context, stream, speechActivity) {
+  const track = stream?.getAudioTracks()[0];
+  if (!track || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let source;
+  let analyser;
+  try {
+    source = context.createMediaStreamSource(stream);
+    analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    // Analyse the existing microphone stream without playing it through the speakers.
+    source.connect(analyser);
+  } catch (_) {
+    source?.disconnect();
+    return;
+  }
+
+  const samples = new Float32Array(analyser.fftSize);
+  let active = false;
+  let loudFrames = 0;
+  let lastSound = 0;
+  let noiseFloor = 0;
+
+  function setActivity(next) {
+    if (next === active) return;
+    active = next;
+    speechActivity(next);
+  }
+
+  const timer = setInterval(() => {
+    if (context.state !== 'running' || document.hidden || track.muted || !track.enabled || track.readyState !== 'live') {
+      loudFrames = 0;
+      setActivity(false);
+      return;
+    }
+
+    analyser.getFloatTimeDomainData(samples);
+    let energy = 0;
+    for (const sample of samples) energy += sample * sample;
+    const level = Math.sqrt(energy / samples.length);
+    const now = performance.now();
+
+    if (level >= Math.max(.012, noiseFloor * 2.6)) {
+      lastSound = now;
+      if (++loudFrames >= 2) setActivity(true);
+    } else {
+      loudFrames = 0;
+      if (!active) noiseFloor = .92 * noiseFloor + .08 * level;
+      if (now - lastSound >= 220) setActivity(false);
+    }
+  }, 45);
+
+  return () => {
+    clearInterval(timer);
+    source.disconnect();
+    setActivity(false);
+  };
+}
+
 class SecondShiftVoiceTransport {
   constructor(events) {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -48,6 +107,7 @@ class SecondShiftVoiceTransport {
       if (message.type === 'ready') {
         this.ready = true;
         this.events.connected(this.context.state === 'running');
+        this.stopInputWatch ??= watchVoiceInput(this.context, stream, this.events.speechActivity);
       } else if (message.type === 'error') {
         this.events.error('The audio connection couldn’t start. Try again or use the text demo.');
       }
@@ -101,6 +161,7 @@ class SecondShiftVoiceTransport {
   stop() {
     if (this.stopped) return;
     this.stopped = true;
+    this.stopInputWatch?.();
     this.socket?.close();
     this.stream?.getTracks().forEach(track => track.stop());
     this.capture?.disconnect();
@@ -137,8 +198,9 @@ function loadDograhWidget(config) {
 }
 
 class SecondShiftCloudVoiceTransport {
-  constructor(events) {
+  constructor(events, context) {
     this.events = events;
+    this.context = context;
   }
 
   async start(config, prepareOutput) {
@@ -168,6 +230,7 @@ class SecondShiftCloudVoiceTransport {
       if (this.stopped) return;
       this.connected = true;
       this.events.connected(this.audio.paused ? null : true);
+      this.stopInputWatch ??= watchVoiceInput(this.context, widget.getState().stream, this.events.speechActivity);
       if (this.audio.srcObject) this.onAudioReady();
     });
     widget.onCallEnd(() => {
@@ -195,6 +258,7 @@ class SecondShiftCloudVoiceTransport {
 
   async enableSound() {
     if (this.stopped || !this.audio?.srcObject) return false;
+    this.context.resume().catch(() => {});
     try {
       await this.audio.play();
       return !this.stopped;
@@ -210,7 +274,9 @@ class SecondShiftCloudVoiceTransport {
   stop() {
     if (this.stopped) return;
     this.stopped = true;
+    this.stopInputWatch?.();
     this.audio?.removeEventListener('loadedmetadata', this.onAudioReady);
     this.widget?.stop();
+    this.context.close().catch(() => {});
   }
 }

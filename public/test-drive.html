@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Test Drive — SecondShift</title>
-<link rel="icon" href="/site-icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=grid">
 <meta name="description" content="Try a SecondShift automation with sample data and follow every step.">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/site.css">
+<meta name="theme-color" content="#f0f1eb">
+<link rel="stylesheet" href="/site.css?v=services">
 <style>
   .td-layout { display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: start; }
   .td-picker { margin-bottom: 26px; }
@@ -27,46 +29,46 @@
     border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-family: inherit;
   }
   .mode-fields textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
-  .lead-bubble-user { background: #2997ff; color: #fff; }
+  .lead-bubble-user { background: #275947; color: #fff; }
   .post-card { background: #fff; color: #0b0b0f; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(2,8,23,.07); animation: bubble-in .35s var(--ease); }
   .post-card .pc-top { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6e6e73; margin-bottom: 6px; }
   .post-card .pc-cap { font-size: 13px; line-height: 1.5; font-weight: 500; }
-  .post-card .pc-tags { color: #2997ff; font-size: 11.5px; margin-top: 6px; }
+  .post-card .pc-tags { color: #24684e; font-size: 11.5px; margin-top: 6px; }
   .post-card .pc-meta { color: #6e6e73; font-size: 11px; margin-top: 6px; }
-  .brief-card { background: #0e1420; border: 1px solid #223052; border-radius: 14px; padding: 14px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.65; color: #9ecbff; white-space: pre-wrap; animation: bubble-in .35s var(--ease); }
+  .brief-card { background: #13291f; border: 1px solid #395f4e; border-radius: 14px; padding: 14px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.65; color: #c9e6d1; white-space: pre-wrap; animation: bubble-in .35s var(--ease); }
   .score-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; animation: bubble-in .35s var(--ease); }
   .score-chip { border-radius: 99px; padding: 5px 12px; font-size: 11.5px; font-weight: 600; }
   .score-hot { background: rgba(255,69,58,.15); color: #ff453a; border: 1px solid rgba(255,69,58,.4); }
   .score-warm { background: rgba(255,159,10,.15); color: #ffd60a; border: 1px solid rgba(255,159,10,.4); }
   .score-cold { background: rgba(100,210,255,.15); color: #64d2ff; border: 1px solid rgba(100,210,255,.4); }
   .lean-page {
-    --bg: var(--paper); --bg-card: white; --bg-card-hover: #f9f7fc;
-    --text: var(--ink); --text-2: var(--muted); --text-3: #665e76;
-    --accent: var(--violet); --line-strong: #d5cce3;
+    --bg: var(--paper); --bg-card: white; --bg-card-hover: #f3f8f2;
+    --text: var(--ink); --text-2: var(--muted); --text-3: #53685b;
+    --line-strong: #b3c7b8;
     font-family: system-ui, sans-serif;
   }
   .lean-page #tdName { color: var(--violet); }
   .lean-page .td-picker input { display: block; flex: none; accent-color: var(--violet); }
-  .lean-page .td-picker .pick.on { background: #ede6f8; border-color: #ad98cf; }
-  .lean-page .td-right { min-width: 0; padding: clamp(12px, 3vw, 24px); border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, #38275d, #211a36); color: #f9f6ff; }
-  .lean-page .check-list { --bg-card: #2d2146; --text: #f9f6ff; --text-2: #ddd1ee; --text-3: #ddd1ee; --line: #644c84; }
+  .lean-page .td-picker .pick.on { background: #e4efe4; border-color: #8faa96; }
+  .lean-page .td-right { min-width: 0; padding: clamp(12px, 3vw, 24px); border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, #2b5141, #132a21); color: #f4fcf5; }
+  .lean-page .check-list { --bg-card: #264535; --text: #f4fcf5; --text-2: #d3e7d7; --text-3: #d3e7d7; --line: #547766; }
   .lean-page .check-item { opacity: 1; }
   .lean-page .device { max-width: 100%; }
-  .lean-page .btn-primary:hover { background: #523884; box-shadow: none; }
+  .lean-page .btn-primary:hover { background: var(--accent-hover); box-shadow: none; }
   @media (max-width: 960px) { .td-layout { grid-template-columns: 1fr; } }
 </style>
   <meta property="og:title" content="SecondShift — business automations that work after close">
   <meta property="og:description" content="Test real automations live, then hire them. Built by Rishi Raj Singh.">
-  <meta property="og:image" content="https://www.secondshift.space/logo.png">
+  <meta property="og:image" content="https://www.secondshift.space/assets/secondshift-preview.png">
 <meta property="og:url" content="https://www.secondshift.space/">
 </head>
 <body class="lean-page">
 
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/site-icon.svg" width="36" height="36" alt="">SecondShift</a>
+    <a class="brand" href="/"><img src="/site-icon.svg?v=grid" width="36" height="36" alt="">SecondShift</a>
     <nav aria-label="Main navigation">
-      <a href="/automations.html" aria-current="page">Demos</a>
+      <a href="/automations.html" aria-current="page">Services</a>
       <a href="/voice.html">Voice Lab</a>
       <a class="header-cta" href="/deal.html">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
@@ -145,7 +147,7 @@
   <footer class="page page-footer">
     <p>SecondShift · Built by Rishi Raj Singh</p>
     <nav aria-label="Footer">
-      <a href="/automations.html">Demos</a>
+      <a href="/automations.html">Services</a>
       <a href="/process.html">How it works</a>
       <a href="/rishi.html">About</a>
     </nav>
