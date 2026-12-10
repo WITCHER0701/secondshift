@@ -9,8 +9,8 @@
   <link rel="canonical" href="https://www.secondshift.space/case-studies/social-content-automation.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=devices">
-  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=client-replay">
-  <script src="/case-studies/social-content-workflow.js?v=client-replay" defer></script>
+  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=telegram-review">
+  <script src="/case-studies/social-content-workflow.js?v=telegram-review" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -95,7 +95,7 @@
           </div>
           <section class="pipeline-example" id="pipeline-example" aria-labelledby="pipeline-example-title" hidden>
             <h4 id="pipeline-example-title">Storefront product photo</h4>
-            <div class="pipeline-preview-pair">
+            <div class="pipeline-preview-pair" id="pipeline-preview-pair">
               <figure>
                 <img src="/case-studies/wearable-reference.webp" alt="Blush-pink fitness band on a white background, with the clasp engraving obscured" width="720" height="720" decoding="async">
                 <figcaption>Storefront input</figcaption>
@@ -105,6 +105,10 @@
                 <figcaption id="pipeline-preview-caption">Generated visual</figcaption>
               </figure>
             </div>
+            <figure class="pipeline-telegram" id="pipeline-telegram" hidden>
+              <img src="/case-studies/wearable-telegram-approval.webp" alt="Telegram approval message showing the generated lifestyle image and the original Decline and Approve buttons. Identifying details are obscured." width="660" height="1014" loading="lazy" decoding="async">
+              <figcaption>Actual Telegram review</figcaption>
+            </figure>
             <a class="pipeline-post-link" id="pipeline-post-link" href="/case-studies/wearable-instagram-post.webp" hidden>View full anonymized post <span aria-hidden="true">↗</span></a>
             <div class="pipeline-controls" id="pipeline-review" hidden>
               <button class="site-button pipeline-approve" id="pipeline-approve" type="button">Approve draft</button>

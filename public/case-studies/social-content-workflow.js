@@ -34,7 +34,7 @@
       description: 'n8n sends the draft to a reviewer and waits for Approve or Decline.',
       input: 'Branded preview and caption',
       output: 'Approval decision with reviewer and time',
-      preview: 'Draft ready for Telegram approval',
+      preview: 'Telegram approval screen',
     },
     decision: {
       title: 'Route the approval decision',
@@ -67,6 +67,8 @@
   const reset = get('pipeline-reset');
   const example = get('pipeline-example');
   const exampleTitle = get('pipeline-example-title');
+  const previewPair = get('pipeline-preview-pair');
+  const telegramPreview = get('pipeline-telegram');
   const previewOutput = get('pipeline-preview-output');
   const previewCaption = get('pipeline-preview-caption');
   const previewImage = previewOutput.querySelector('img');
@@ -105,13 +107,15 @@
     get('pipeline-output-label').textContent = completed.has(selected) ? 'Output' : 'Expected';
     get('pipeline-output').textContent =
       selected === 'decision' && route ? (route === 'publish' ? 'Yes → Publish' : 'No → Skip draft') : node.output;
-    const preview = waiting ? nodes.review.preview : node.preview;
-    const showingSourceOnly = !waiting && selected === 'source';
+    const reviewing = waiting || selected === 'review';
+    const preview = reviewing ? nodes.review.preview : node.preview;
     const published = selected === 'publish' && completed.has('publish');
     example.hidden = !preview;
     example.dataset.preview = published ? 'published' : 'visual';
     exampleTitle.textContent = published ? 'Published client post' : preview || '';
-    previewOutput.hidden = showingSourceOnly;
+    previewPair.hidden = reviewing;
+    telegramPreview.hidden = !reviewing;
+    previewOutput.hidden = selected === 'source';
     previewCaption.textContent = published ? 'Published on Instagram' : 'Generated visual';
     previewImage.alt = published
       ? 'Anonymized Instagram screenshot of the generated lifestyle image and caption'
@@ -138,7 +142,7 @@
       active = key;
       selected = key;
       render();
-      if (document.activeElement === status) approve.focus();
+      if (document.activeElement === status) approve.focus({ preventScroll: true });
       return;
     }
     execute(key, () => runStep(index + 1));
@@ -163,7 +167,7 @@
       active = undefined;
       render();
     }));
-    status.focus({preventScroll: true});
+    status.focus();
   }
 
   cards.forEach(card => {
