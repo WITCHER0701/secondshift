@@ -10,14 +10,17 @@
       title: 'Load product',
       description: 'Google Drive supplies the reference image and product variant for this draft.',
       input: 'Product catalog folder',
-      output: 'bottle-green.jpg · Forest green · 750 ml',
+      output: 'Storefront photo of a blush-pink, screenless fitness band',
+      preview: 'Product photo loaded',
+      duration: 1000,
     },
     draft: {
       title: 'Generate image and caption',
       description: 'The image and caption are drafted from the reference and its variant details.',
       input: 'Product photo and image brief',
       output: 'Lifestyle image draft and caption',
-      preview: 'AI-generated example',
+      preview: 'From storefront to lifestyle image',
+      duration: 1300,
     },
     brand: {
       title: 'Apply branding',
@@ -31,7 +34,7 @@
       description: 'n8n sends the draft to a reviewer and waits for Approve or Decline.',
       input: 'Branded preview and caption',
       output: 'Approval decision with reviewer and time',
-      preview: 'Telegram approval preview',
+      preview: 'Draft ready for Telegram approval',
     },
     decision: {
       title: 'Route the approval decision',
@@ -44,7 +47,7 @@
       description: 'The approved image and caption go to Instagram through the Meta Graph API.',
       input: 'Approved draft',
       output: 'Instagram post published',
-      preview: 'Instagram post preview',
+      preview: 'Instagram post',
     },
     skip: {
       title: 'Skip draft',
@@ -64,6 +67,10 @@
   const reset = get('pipeline-reset');
   const example = get('pipeline-example');
   const exampleTitle = get('pipeline-example-title');
+  const previewOutput = get('pipeline-preview-output');
+  const previewCaption = get('pipeline-preview-caption');
+  const previewImage = previewOutput.querySelector('img');
+  const postLink = get('pipeline-post-link');
   const reviewControls = get('pipeline-review');
   const approve = get('pipeline-approve');
   const completed = new Set();
@@ -98,8 +105,18 @@
     get('pipeline-output-label').textContent = completed.has(selected) ? 'Output' : 'Expected';
     get('pipeline-output').textContent =
       selected === 'decision' && route ? (route === 'publish' ? 'Yes → Publish' : 'No → Skip draft') : node.output;
-    example.hidden = !waiting && !node.preview;
-    exampleTitle.textContent = waiting ? nodes.review.preview : node.preview || 'Sample post';
+    const preview = waiting ? nodes.review.preview : node.preview;
+    const showingSourceOnly = !waiting && selected === 'source';
+    const published = selected === 'publish' && completed.has('publish');
+    example.hidden = !preview;
+    example.dataset.preview = published ? 'published' : 'visual';
+    exampleTitle.textContent = published ? 'Published client post' : preview || '';
+    previewOutput.hidden = showingSourceOnly;
+    previewCaption.textContent = published ? 'Published on Instagram' : 'Generated visual';
+    previewImage.alt = published
+      ? 'Anonymized Instagram screenshot of the generated lifestyle image and caption'
+      : 'A lifestyle image of the pink band worn on a wrist in morning light';
+    postLink.hidden = !published;
     reviewControls.hidden = !waiting;
   }
 
@@ -111,7 +128,7 @@
     timer = setTimeout(() => {
       completed.add(key);
       advance();
-    }, reducedMotion.matches ? 0 : 380);
+    }, nodes[key].duration ?? (reducedMotion.matches ? 0 : 380));
   }
 
   function runStep(index) {
@@ -132,6 +149,9 @@
     route = undefined;
     runStep(0);
     status.focus({preventScroll: true});
+    if (matchMedia('(max-width: 580px)').matches) {
+      inspector.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
   }
 
   function decide(nextRoute) {

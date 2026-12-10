@@ -9,8 +9,8 @@
   <link rel="canonical" href="https://www.secondshift.space/case-studies/social-content-automation.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=devices">
-  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=client-example">
-  <script src="/case-studies/social-content-workflow.js?v=pipeline" defer></script>
+  <link rel="stylesheet" href="/case-studies/social-content-pipeline.css?v=client-replay">
+  <script src="/case-studies/social-content-workflow.js?v=client-replay" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -62,11 +62,11 @@
         <header class="pipeline-toolbar">
           <div>
             <h2 id="services">n8n publishing pipeline</h2>
-            <p>Run a sample or select a node to inspect it.</p>
+            <p>Replay the client example or select a node to inspect it.</p>
           </div>
           <div class="pipeline-controls" id="pipeline-controls" hidden>
             <button class="site-button pipeline-quiet" id="pipeline-reset" type="button" disabled>Reset</button>
-            <button class="site-button pipeline-run" id="pipeline-run" type="button"><span aria-hidden="true">▶</span> Run sample</button>
+            <button class="site-button pipeline-run" id="pipeline-run" type="button"><span aria-hidden="true">▶</span> Run demo</button>
           </div>
         </header>
         <div class="pipeline-canvas">
@@ -94,21 +94,25 @@
             </dl>
           </div>
           <section class="pipeline-example" id="pipeline-example" aria-labelledby="pipeline-example-title" hidden>
-            <div class="pipeline-example-media">
-              <img src="/case-studies/sample-bottle.webp" alt="Illustrative draft showing a green insulated bottle on a picnic table" width="720" height="480" loading="lazy" decoding="async">
+            <h4 id="pipeline-example-title">Storefront product photo</h4>
+            <div class="pipeline-preview-pair">
+              <figure>
+                <img src="/case-studies/wearable-reference.webp" alt="Blush-pink fitness band on a white background, with the clasp engraving obscured" width="720" height="720" decoding="async">
+                <figcaption>Storefront input</figcaption>
+              </figure>
+              <figure id="pipeline-preview-output" hidden>
+                <img src="/case-studies/wearable-instagram-post.webp" alt="A lifestyle image of the pink band worn on a wrist in morning light" width="720" height="1195" decoding="async">
+                <figcaption id="pipeline-preview-caption">Generated visual</figcaption>
+              </figure>
             </div>
-            <div class="pipeline-example-copy">
-              <h4 id="pipeline-example-title">Sample post</h4>
-              <p>Everyday bottle · Forest green</p>
-              <p class="pipeline-caption">A refill for the long way home.</p>
-              <div class="pipeline-controls" id="pipeline-review" hidden>
-                <button class="site-button pipeline-approve" id="pipeline-approve" type="button">Approve draft</button>
-                <button class="site-button pipeline-quiet" id="pipeline-decline" type="button">Decline draft</button>
-              </div>
+            <a class="pipeline-post-link" id="pipeline-post-link" href="/case-studies/wearable-instagram-post.webp" hidden>View full anonymized post <span aria-hidden="true">↗</span></a>
+            <div class="pipeline-controls" id="pipeline-review" hidden>
+              <button class="site-button pipeline-approve" id="pipeline-approve" type="button">Approve draft</button>
+              <button class="site-button pipeline-quiet" id="pipeline-decline" type="button">Decline draft</button>
             </div>
           </section>
         </div>
-        <p class="pipeline-footnote">This demo uses a fictional product. The client workflow published to Instagram after human approval.</p>
+        <p class="pipeline-footnote">This demo replays the client’s example with anonymized images and simulates Telegram approval and Instagram publishing.</p>
       </section>
     </article>
     <section class="site-panel case-feature pipeline-enquiry" aria-labelledby="case-enquire-title">
