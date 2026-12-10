@@ -8,7 +8,7 @@
   <title>Website Portfolio | SecondShift</title>
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=devices">
-  <link rel="stylesheet" href="/work.css?v=screenshots">
+  <link rel="stylesheet" href="/work.css?v=client-strip">
 </head>
 <body class="work-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -75,22 +75,21 @@
       </article>
     </section>
 
-    <section class="work-concepts" aria-labelledby="concepts-title">
-      <header>
-        <h2 id="concepts-title">Original website concepts</h2>
-        <p class="intro-copy">Two sample layouts you can switch between desktop and phone.</p>
+    <section class="work-client-strip" aria-labelledby="client-strip-title">
+      <header class="work-client-header">
+        <h2 id="client-strip-title">Client projects at a glance</h2>
+        <button class="site-button" type="button" id="client-strip-toggle" aria-controls="client-strip-viewport" hidden>Pause motion</button>
       </header>
-      <div class="site-grid">
-        <article class="site-panel">
-          <h3>Mobile detailing</h3>
-          <p>A service site that makes it easy to compare packages and request a quote.</p>
-          <a class="site-button" href="/automations.html?example=detailing#service-web">Try the detailing concept <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="site-panel">
-          <h3>Appointment studio</h3>
-          <p>A compact site for a studio, with a service menu and a clear booking enquiry.</p>
-          <a class="site-button" href="/automations.html?example=studio#service-web">Try the studio concept <span aria-hidden="true">↗</span></a>
-        </article>
+      <div class="work-client-viewport" id="client-strip-viewport" role="region" aria-label="Client project highlights" tabindex="0">
+        <div class="work-client-track">
+          <ul class="work-client-list" role="list">
+            <li><strong>The Gingham Story</strong><span>Fashion catalogue with an Instagram ordering path.</span></li>
+            <li><strong>Ab Singh</strong><span>Automation portfolio with interactive demos.</span></li>
+            <li><strong>Legal Flora</strong><span>Consultancy site with clearly organised services.</span></li>
+            <li><strong>Reachup Media</strong><span>Agency site with campaign work and enquiry links.</span></li>
+            <li><strong>Ping</strong><span>Marketplace for local brands and creators.</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -106,7 +105,33 @@
       <a href="/work.html">Work</a>
       <a href="/process.html">How it works</a>
       <a href="/rishi.html">About</a>
+      <a href="mailto:rishi@secondshift.space">rishi@secondshift.space</a>
     </nav>
   </footer>
+  <script>
+    const clientStrip = document.querySelector('.work-client-strip');
+    const clientViewport = document.getElementById('client-strip-viewport');
+    const clientToggle = document.getElementById('client-strip-toggle');
+    const clientList = clientStrip.querySelector('.work-client-list');
+    const clientRepeat = clientList.cloneNode(true);
+    const clientMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+    clientRepeat.setAttribute('aria-hidden', 'true');
+    clientList.after(clientRepeat);
+
+    function updateClientMotion() {
+      clientStrip.toggleAttribute('data-moving', clientMotion.matches);
+      clientRepeat.hidden = !clientMotion.matches;
+      clientToggle.hidden = !clientMotion.matches;
+      clientViewport.tabIndex = clientMotion.matches ? -1 : 0;
+    }
+
+    clientToggle.addEventListener('click', () => {
+      const paused = clientStrip.toggleAttribute('data-paused');
+      clientToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
+    });
+    clientMotion.addEventListener('change', updateClientMotion);
+    updateClientMotion();
+  </script>
 </body>
 </html>
