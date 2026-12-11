@@ -7,10 +7,11 @@
   <meta name="theme-color" content="#f0f1eb">
   <title>Voice Lab | SecondShift</title>
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css?v=devices">
-  <link rel="stylesheet" href="/voice.css?v=speech">
+  <link rel="stylesheet" href="/site.css?v=bubble-pop">
+  <link rel="stylesheet" href="/voice.css?v=bubble-pop">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
-  <script src="/voice-story.js?v=studio" defer></script>
+  <script src="/bubble-pop.js?v=1" defer></script>
+  <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=speech" defer></script>
   <script src="/voice-demo.js?v=speech" defer></script>
 </head>
@@ -42,7 +43,7 @@
           </div>
         </div>
 
-        <div class="phone-set" aria-hidden="true">
+        <div class="phone-set">
           <div class="phone-shadow"></div>
           <div class="story-phone">
             <div class="phone-shell">
@@ -52,7 +53,7 @@
               <div class="phone-screen">
                 <div class="phone-leds"><span class="phone-reception"></span><span class="phone-battery"></span></div>
                 <div class="phone-camera"></div>
-                <div class="phone-scene phone-ring">
+                <div class="phone-scene phone-ring" aria-hidden="true">
                   <p class="phone-label">Incoming call</p>
                   <div class="caller-profile">
                     <span class="caller-avatar"></span>
@@ -63,7 +64,7 @@
                     <div><span class="answer"><i class="handset"></i></span>Answer</div>
                   </div>
                 </div>
-                <div class="phone-scene phone-answer">
+                <div class="phone-scene phone-answer" aria-hidden="true">
                   <p class="phone-label"><span></span> Call connected</p>
                   <div class="agent-profile">
                     <div class="phone-wave signal"><i></i><i></i><i></i><i></i><i></i></div>
@@ -73,9 +74,11 @@
                   <p class="phone-reply">“Hi, thanks for calling. How can I help?”</p>
                 </div>
                 <div class="phone-scene phone-invite">
-                  <div class="phone-orb"><img class="sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async"></div>
-                  <strong>Your turn</strong>
-                  <p>Try a live call with Sam</p>
+                  <button class="phone-orb bubble-pop" type="button" aria-label="Pop the bubble" inert>
+                    <span class="bubble-pop-frame"><img class="sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async" draggable="false"></span>
+                  </button>
+                  <strong aria-hidden="true">Your turn</strong>
+                  <p aria-hidden="true">Try a live call with Sam</p>
                 </div>
                 <div class="phone-home"></div>
               </div>
@@ -98,8 +101,10 @@
           <span class="line-state" id="line-state"><span aria-hidden="true"></span><span id="line-label">Ready to try</span></span>
         </div>
 
-        <div class="call-art" aria-hidden="true">
-          <img class="call-orb sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async">
+        <div class="call-art">
+          <button class="bubble-pop" type="button" aria-label="Pop the bubble">
+            <span class="bubble-pop-frame"><img class="call-orb sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async" draggable="false"></span>
+          </button>
         </div>
 
         <div class="suggestion">

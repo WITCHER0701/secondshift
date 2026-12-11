@@ -15,7 +15,8 @@
   <link rel="canonical" href="https://www.secondshift.space/">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=grid">
-  <link rel="stylesheet" href="/site.css?v=devices">
+  <link rel="stylesheet" href="/site.css?v=bubble-pop">
+  <script src="/bubble-pop.js?v=1" defer></script>
 </head>
 <body class="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +38,9 @@
         <div class="site-actions"><a class="site-button site-button-primary" href="/automations.html">Explore our services <span aria-hidden="true">↗</span></a><a class="site-text-link" href="/work.html">See client work</a></div>
       </div>
       <section class="voice-feature" aria-labelledby="home-voice-title">
-        <img class="sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async">
+        <button class="bubble-pop" type="button" aria-label="Pop the bubble">
+          <span class="bubble-pop-frame"><img class="sam-bubble" src="/assets/sam-orb.webp" width="480" height="480" alt="" decoding="async" draggable="false"></span>
+        </button>
         <p class="eyebrow">Voice Lab</p>
         <h2 id="home-voice-title">Call Sam, live.</h2>
         <p>Talk to our AI receptionist in English or Hindi.</p>

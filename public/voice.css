@@ -30,7 +30,7 @@
   background: radial-gradient(ellipse at center, #9cc7af78, #cbd9b555 44%, transparent 72%);
   opacity: .68;
 }
-.call-orb { display: block; width: clamp(185px, 29vw, 250px); max-width: 100%; height: auto; }
+.call-art .bubble-pop { width: clamp(185px, 29vw, 250px); max-width: 100%; }
 .voice-console:is([data-state="connecting"], [data-state="connected"]) .call-orb {
   --bubble-cycle: 3s;
   --bubble-lift: -12px;

@@ -1,5 +1,6 @@
 const callStory = document.querySelector('.call-story');
 const callStage = callStory.querySelector('.call-stage');
+const phoneBubble = callStory.querySelector('.phone-orb');
 const scrollMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 601px)');
 let scrollFrame;
 let lastStoryPosition;
@@ -17,6 +18,7 @@ function renderCallStory() {
 
   const scene = progress < .34 ? 'ring' : progress < .72 ? 'answer' : 'invite';
   callStory.dataset.scene = scene;
+  phoneBubble.toggleAttribute('inert', scene !== 'invite');
   const turn = Math.sin(progress * Math.PI / 2);
   callStage.style.setProperty('--phone-roll', `${-15 + 22 * turn}deg`);
   callStage.style.setProperty('--phone-turn', `${-34 + 62 * progress}deg`);
@@ -37,6 +39,7 @@ function setCallStoryMotion() {
   lastStoryPosition = undefined;
   if (!scrollMotion.matches) {
     callStory.dataset.scene = 'answer';
+    phoneBubble.setAttribute('inert', '');
     callStage.removeAttribute('style');
   }
   requestCallStoryFrame();
