@@ -3,6 +3,7 @@
 .voice-console {
   display: flex;
   flex-direction: column;
+  overflow: clip;
   padding: clamp(17px, 3vw, 27px);
   background: radial-gradient(ellipse at 50% 29%, #e0ede1, #f5f7ee 57%, #fffffa 100%);
   border: 1px solid #fff;

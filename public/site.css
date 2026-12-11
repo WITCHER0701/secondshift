@@ -130,53 +130,29 @@ button:disabled { cursor: default; opacity: .55; }
   touch-action: manipulation;
 }
 .bubble-pop-frame, .bubble-pop img { display: block; width: 100%; height: auto; }
-.bubble-pop::before, .bubble-pop::after {
-  content: "";
+.bubble-burst {
   position: absolute;
-  inset: 14%;
-  border-radius: 50%;
+  inset: -58%;
+  width: 216%;
+  height: 216%;
   pointer-events: none;
-  opacity: 0;
-}
-.bubble-pop::before { border: 1px solid #dcf7e9; }
-.bubble-pop::after {
-  background:
-    radial-gradient(circle at 49% 4%, #edfaff 0 1.6%, transparent 2.2%),
-    radial-gradient(circle at 81% 19%, #ffd9ba 0 1.5%, transparent 2.2%),
-    radial-gradient(circle at 98% 51%, #b4e9ed 0 1.3%, transparent 2%),
-    radial-gradient(circle at 78% 82%, #f9efff 0 1.6%, transparent 2.3%),
-    radial-gradient(circle at 46% 98%, #c2f0d8 0 1.4%, transparent 2.1%),
-    radial-gradient(circle at 16% 80%, #cbe0fc 0 1.4%, transparent 2.1%),
-    radial-gradient(circle at 3% 52%, #f9e7ff 0 1.6%, transparent 2.3%),
-    radial-gradient(circle at 16% 23%, #fff4c9 0 1.3%, transparent 2%);
 }
 .voice-feature .bubble-pop { position: absolute; top: 9%; right: 11%; width: min(46%, 184px); }
 .voice-feature > :not(.bubble-pop) { position: relative; z-index: 1; }
+.bubble-pop[data-popping] .bubble-pop-frame { animation: sam-bubble-fade 240ms ease both; }
 @media (prefers-reduced-motion: no-preference) {
   .sam-bubble { animation: sam-bubble-drift var(--bubble-cycle, 6.6s) ease-in-out infinite; }
-  .bubble-pop[data-popping] .bubble-pop-frame { animation: sam-bubble-pop 660ms ease both; }
-  .bubble-pop[data-popping]::before, .bubble-pop[data-popping]::after {
-    animation: sam-bubble-splash 410ms ease-out 75ms both;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bubble-pop[data-popping] .bubble-pop-frame { animation: sam-bubble-fade 240ms ease both; }
+  .bubble-pop[data-popping][data-liquid] .bubble-pop-frame { animation: sam-bubble-reform 880ms ease-out both; }
 }
 @keyframes sam-bubble-drift {
   0%, 100% { transform: translate3d(0, 1px, 0) rotate(-4deg); }
   48% { transform: translate3d(3px, var(--bubble-lift, -8px), 0) rotate(7deg) scale(var(--bubble-scale, 1.025)); }
 }
-@keyframes sam-bubble-pop {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  14% { opacity: 1; transform: scale(1.08); }
-  28% { opacity: 0; transform: scale(1.18); }
-  42% { opacity: 0; transform: scale(.22); }
-  78% { opacity: 1; transform: scale(1.05); }
-}
-@keyframes sam-bubble-splash {
-  0% { opacity: 0; transform: scale(.85); }
-  22% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.55); }
+@keyframes sam-bubble-reform {
+  0%, 53% { opacity: 0; transform: translateY(12%) scale(.22, .32); }
+  64% { opacity: .85; transform: translateY(3%) scale(.56, .66); }
+  86% { opacity: 1; transform: translateY(-2%) scale(1.04, 1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes sam-bubble-fade { 50% { opacity: .2; } }
 .voice-feature .eyebrow { color: #c8e4d6; }
