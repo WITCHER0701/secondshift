@@ -7,6 +7,19 @@ const reset = document.querySelector('#demo-reset');
 const readReplies = document.querySelector('#read-replies');
 const status = document.querySelector('#demo-status');
 const liveStart = document.querySelector('#live-start');
+const briefInput = document.querySelector('#business-brief');
+const briefExample = document.querySelector('#brief-example');
+const briefClear = document.querySelector('#brief-clear');
+const standardScenarios = document.querySelector('#standard-scenarios');
+const briefScenarios = document.querySelector('#brief-scenarios');
+const scenarioPrompt = document.querySelector('#scenario-prompt');
+const scenarioMarathi = document.querySelector('#scenario-marathi');
+const pestControlExample = [
+  'BrightHome Pest Control serves Pune and PCMC. The office is open from 8 AM to 8 PM.',
+  'Our team handles termite, cockroach and bed bug enquiries.',
+  'For an after-hours inspection request, take the locality, property type, pest issue, preferred day and a sample callback number.',
+  'The team confirms visit times and prices during the callback.',
+].join('\n');
 const liveAudio = document.querySelector('#live-audio');
 const liveEnd = document.querySelector('#live-end');
 const liveStatus = document.querySelector('#live-status');
@@ -78,15 +91,44 @@ function updateControls() {
   mic.disabled = busy;
   liveStart.disabled = busy;
   liveStart.hidden = live;
+  briefInput.readOnly = live;
+  briefExample.disabled = live;
+  briefClear.disabled = live;
   liveEnd.hidden = !live;
   backupStart.disabled = busy;
   backupEnd.hidden = !backupAttempt;
 }
 
-document.querySelector('#scenarios-heading').closest('fieldset').addEventListener('change', event => {
-  const prompt = event.target.dataset.prompt;
-  if (prompt) document.querySelector('#scenario-prompt').textContent = `“${prompt}”`;
+function updateBrief() {
+  const brief = briefInput.value.trim();
+  briefClear.hidden = briefInput.value === '';
+  standardScenarios.hidden = Boolean(brief);
+  briefScenarios.hidden = !brief;
+  const isPestControlExample = brief === pestControlExample;
+  scenarioMarathi.hidden = !isPestControlExample;
+  const prompt = isPestControlExample ? 'I found termites in my flat in Wakad. Can someone come tomorrow?'
+    : brief ? 'Can I arrange a visit for tomorrow?'
+    : standardScenarios.querySelector('input:checked').dataset.prompt;
+  scenarioPrompt.textContent = '“' + prompt + '”';
+}
+
+briefInput.addEventListener('input', updateBrief);
+briefExample.addEventListener('click', () => {
+  briefInput.value = pestControlExample;
+  updateBrief();
+  briefInput.focus();
 });
+briefClear.addEventListener('click', () => {
+  briefInput.value = '';
+  updateBrief();
+  briefInput.focus();
+});
+standardScenarios.addEventListener('change', updateBrief);
+
+if (new URLSearchParams(window.location.search).get('example') === 'pest-control' && !briefInput.value) {
+  briefInput.value = pestControlExample;
+}
+updateBrief();
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -299,7 +341,7 @@ liveAudio.addEventListener('click', async () => {
     if (await call?.enableSound() && liveCall === call) {
       liveEnd.focus();
       liveAudio.hidden = true;
-      liveStatus.textContent = 'You’re connected. Ask in English or Hindi.';
+      liveStatus.textContent = 'You’re connected. Speak in your preferred language.';
     } else if (liveCall === call) {
       liveStatus.textContent = 'Couldn’t start sound. Check Speakers and sound test below.';
     }
@@ -310,6 +352,7 @@ liveAudio.addEventListener('click', async () => {
 
 liveStart.addEventListener('click', async () => {
   if (live || sending || backupAttempt) return;
+  const brief = briefInput.value.trim().slice(0, briefInput.maxLength);
   const attempt = Symbol();
   currentAttempt = attempt;
   live = true;
@@ -332,14 +375,14 @@ liveStart.addEventListener('click', async () => {
         liveEnd.textContent = 'Hang up';
         setLiveState('connected', 'On the line', soundOn === null
           ? 'Waiting for Sam’s audio…'
-          : 'You’re connected. Ask in English or Hindi.');
+          : 'You’re connected. Speak in your preferred language.');
         if (soundOn === false) showSoundControl();
       },
       soundReady() {
         if (!current()) return;
         if (document.activeElement === liveAudio) liveEnd.focus();
         liveAudio.hidden = true;
-        liveStatus.textContent = 'You’re connected. Ask in English or Hindi.';
+        liveStatus.textContent = 'You’re connected. Speak in your preferred language.';
       },
       soundNeeded() {
         if (current()) showSoundControl();
@@ -373,7 +416,7 @@ liveStart.addEventListener('click', async () => {
     connectTimeout = setTimeout(() => {
       if (current()) liveFinished('Audio did not connect. Check microphone access or try the text demo.', 'error');
     }, 35000);
-    await call.start(config, async (mediaOutput = false) => {
+    await call.start(config, brief, async (mediaOutput = false) => {
       usesMediaOutput = mediaOutput;
       if (selectedSpeaker) {
         try { await call.setOutput(selectedSpeaker); }

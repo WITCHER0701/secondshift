@@ -9,6 +9,44 @@
   border: 1px solid #fff;
   box-shadow: 0 1px 1px #233c2d12, 0 14px 32px #233c2d16;
 }
+.business-brief {
+  display: grid;
+  gap: 8px;
+  margin-bottom: clamp(16px, 3vw, 25px);
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fffefa;
+}
+.brief-heading, .brief-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.brief-heading { justify-content: space-between; }
+.brief-heading label { font-size: 18px; font-weight: 700; }
+.brief-actions button {
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent);
+  background: #f2f5ef;
+  font-size: 13px;
+  font-weight: 650;
+}
+.business-brief p { color: var(--muted); font-size: 13px; }
+.business-brief textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid #9eb6a4;
+  border-radius: 9px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+.business-brief #brief-privacy { font-size: 12px; }
+.brief-scenarios h3 { font-size: 22px; letter-spacing: -.04em; }
+.brief-scenarios ol { margin: 12px 0 0; padding-inline-start: 20px; color: var(--muted); }
+.brief-scenarios li + li { margin-top: 6px; }
 .console-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 690; }
 #live-heading > span { color: var(--muted); font-size: 12px; font-weight: 500; }
 .line-state {
@@ -90,6 +128,7 @@
 .suggestion { text-align: center; margin: 0 auto 18px; }
 .suggestion-label { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
 .suggestion-text { max-width: 25ch; margin: 5px auto 0; font-size: clamp(17px, 2.3vw, 26px); line-height: 1.2; font-weight: 610; letter-spacing: -.034em; text-wrap: balance; }
+.suggestion-marathi { max-width: 38ch; margin: 8px auto 0; color: var(--muted); font-size: 14px; }
 
 .voice-options-panel { display: grid; gap: 8px; margin-top: 20px; }
 .extra { background: white; border: 1px solid var(--line); border-radius: 12px; }

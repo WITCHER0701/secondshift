@@ -8,12 +8,12 @@
   <title>Voice Lab | SecondShift</title>
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=liquid-burst">
-  <link rel="stylesheet" href="/voice.css?v=liquid-burst">
+  <link rel="stylesheet" href="/voice.css?v=business-brief">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
-  <script src="/voice-transport.js?v=speech" defer></script>
-  <script src="/voice-demo.js?v=speech" defer></script>
+  <script src="/voice-transport.js?v=business-brief" defer></script>
+  <script src="/voice-demo.js?v=business-brief" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
         <div class="call-story-copy">
           <p class="eyebrow">SecondShift Voice Lab</p>
           <h1 id="story-title">Meet Sam,<br>your AI <span>receptionist.</span></h1>
-          <p class="story-caption">See how Sam handles an incoming call, then try the live demo in English or Hindi.</p>
+          <p class="story-caption">See how Sam handles an incoming call, then try the live demo in your preferred language.</p>
           <a class="story-cta" href="#live-demo">Try Sam live <span aria-hidden="true">↓</span></a>
           <div class="story-steps" aria-hidden="true">
             <ol class="story-progress"><li></li><li></li><li></li></ol>
@@ -92,8 +92,20 @@
     <section class="live-demo" id="live-demo" aria-labelledby="live-title" tabindex="-1">
       <header class="live-intro">
         <h2 id="live-title">Try Sam live</h2>
-        <p>Tap Call Sam and allow microphone access. You can switch between English and Hindi in the same call.</p>
+        <p>Tap Call Sam and allow microphone access. Start speaking in your preferred language.</p>
       </header>
+      <section class="business-brief" aria-labelledby="business-brief-label">
+        <div class="brief-heading">
+          <label id="business-brief-label" for="business-brief">Try it with your business</label>
+          <div class="brief-actions">
+            <button type="button" id="brief-example">Load pest control example</button>
+            <button type="button" id="brief-clear" hidden>Clear brief</button>
+          </div>
+        </div>
+        <p id="brief-help">Add your business hours, what callers ask for, and what Sam should collect. Leave this blank for the standard demo.</p>
+        <textarea id="business-brief" rows="4" maxlength="1000" autocomplete="off" aria-describedby="brief-help brief-privacy" placeholder="Business name, service area, opening hours, and what should happen when someone calls"></textarea>
+        <p id="brief-privacy">Use sample details. The brief is sent to Dograh for the demo call.</p>
+      </section>
     <div class="voice-grid">
       <section class="voice-console" aria-labelledby="live-heading" data-state="idle">
         <div class="console-top">
@@ -110,6 +122,7 @@
         <div class="suggestion">
           <p class="suggestion-label">Try saying</p>
           <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“What kinds of tasks can SecondShift automate?”</p>
+          <p class="suggestion-marathi" id="scenario-marathi" lang="mr" hidden>“माझ्या घरात वाळवी दिसली आहे. मी वाकडमध्ये राहतो. उद्या तपासणीसाठी कोणी येऊ शकेल का?”</p>
         </div>
 
         <div class="call-actions">
@@ -130,8 +143,8 @@
         </details>
       </section>
 
-      <section class="scenario-panel" aria-labelledby="scenarios-heading">
-        <fieldset>
+      <section class="scenario-panel" aria-label="What to ask Sam">
+        <fieldset id="standard-scenarios">
           <legend id="scenarios-heading">What to ask Sam</legend>
           <div class="scenario-list">
             <label class="scenario">
@@ -152,6 +165,14 @@
             </label>
           </div>
         </fieldset>
+        <div class="brief-scenarios" id="brief-scenarios" hidden>
+          <h3>Test a customer call</h3>
+          <ol>
+            <li>Ask for a service or check the opening hours.</li>
+            <li>See if Sam asks for the details your team needs.</li>
+            <li>Ask Sam to repeat what your team would receive.</li>
+          </ol>
+        </div>
       </section>
     </div>
     </section>

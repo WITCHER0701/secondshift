@@ -68,7 +68,7 @@ class SecondShiftVoiceTransport {
     this.context.resume().catch(() => {});
   }
 
-  async start(config, prepareOutput) {
+  async start(config, brief, prepareOutput) {
     if (!this.context.audioWorklet) throw new Error('AudioWorklet unavailable');
     await this.context.audioWorklet.addModule('/voice-capture.js?v=stream');
     if (this.stopped) return;
@@ -95,7 +95,7 @@ class SecondShiftVoiceTransport {
     this.socket = socket;
     socket.binaryType = 'arraybuffer';
     socket.addEventListener('open', () => {
-      socket.send(JSON.stringify({ type: 'start', token: config.token }));
+      socket.send(JSON.stringify({ type: 'start', token: config.token, business_brief: brief }));
     });
     socket.addEventListener('message', event => {
       if (this.stopped) return;
@@ -105,6 +105,10 @@ class SecondShiftVoiceTransport {
       }
       const message = JSON.parse(event.data);
       if (message.type === 'ready') {
+        if (brief && message.business_brief !== true) {
+          this.events.error('The business brief could not be loaded. Clear it to try the standard demo.');
+          return;
+        }
         this.ready = true;
         this.events.connected(this.context.state === 'running');
         this.stopInputWatch ??= watchVoiceInput(this.context, stream, this.events.speechActivity);
@@ -203,7 +207,7 @@ class SecondShiftCloudVoiceTransport {
     this.context = context;
   }
 
-  async start(config, prepareOutput) {
+  async start(config, brief, prepareOutput) {
     // The hosted SDK owns one peer and microphone per page. Let a canceled
     // connection finish releasing them before starting another call.
     await dograhCloudStart;
@@ -248,6 +252,12 @@ class SecondShiftCloudVoiceTransport {
         : 'The audio connection couldn’t start. Try again or use the text demo.');
     });
 
+    if (brief && typeof widget.setContext !== 'function') {
+      this.events.error('The business brief could not be loaded. Clear it to try the standard demo.');
+      return;
+    }
+    // The widget is reused. Overwrite the previous call's brief even when this one is blank.
+    widget.setContext?.({ business_brief: brief });
     const startup = Promise.resolve(widget.start()).finally(() => {
       if (this.stopped) widget.stop();
       dograhCloudStart = undefined;

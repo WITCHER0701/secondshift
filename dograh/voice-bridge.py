@@ -17,6 +17,7 @@ ORIGINS = {"https://www.secondshift.space", "https://secondshift.space"}
 DOGRAH = "http://api:8000"
 MAX_CALLS = 10
 MAX_CALL_SECONDS = 300
+MAX_BRIEF_LENGTH = 1000
 slots = asyncio.Semaphore(MAX_CALLS)
 logger = logging.getLogger("voice-bridge")
 
@@ -88,7 +89,7 @@ async def signal(peer, socket, call):
             raise RuntimeError("Dograh signaling failed")
 
 
-async def run_call(ws, token, origin):
+async def run_call(ws, token, origin, brief):
     caller = Caller()
     peer = RTCPeerConnection(RTCConfiguration(iceServers=[]))
     peer.addTrack(caller)
@@ -111,7 +112,10 @@ async def run_call(ws, token, origin):
 
     try:
         async with ClientSession(headers={"Origin": origin}, timeout=ClientTimeout(total=12)) as session:
-            async with session.post(DOGRAH + "/api/v1/public/embed/init", json={"token": token}) as response:
+            init = {"token": token}
+            if brief:
+                init["context_variables"] = {"business_brief": brief}
+            async with session.post(DOGRAH + "/api/v1/public/embed/init", json=init) as response:
                 response.raise_for_status()
                 call = await response.json()
             signaling_url = DOGRAH + "/api/v1/ws/public/signaling/" + call["session_token"]
@@ -127,7 +131,7 @@ async def run_call(ws, token, origin):
                         if not ws.closed:
                             raise TimeoutError("Dograh audio transport did not connect")
                         return
-                    await ws.send_json({"type": "ready"})
+                    await ws.send_json({"type": "ready", "business_brief": bool(brief)})
                     done, _ = await asyncio.wait(tasks, timeout=MAX_CALL_SECONDS, return_when=asyncio.FIRST_COMPLETED)
                     for task in done:
                         task.result()
@@ -143,7 +147,7 @@ async def run_call(ws, token, origin):
 
 
 async def audio_stream(request):
-    ws = web.WebSocketResponse(heartbeat=20, max_msg_size=2048, compress=False)
+    ws = web.WebSocketResponse(heartbeat=20, max_msg_size=8192, compress=False)
     if not ws.can_prepare(request).ok:
         return web.json_response({"ready": True}, headers={"Cache-Control": "no-store"})
     origin = request.headers.get("Origin")
@@ -166,7 +170,11 @@ async def audio_stream(request):
             if start.get("type") != "start" or not isinstance(token, str) or not 8 <= len(token) <= 256:
                 await ws.close(code=1008)
                 return ws
-            await run_call(ws, token, origin)
+            brief = start.get("business_brief", "")
+            if not isinstance(brief, str) or len(brief) > MAX_BRIEF_LENGTH:
+                await ws.close(code=1008)
+                return ws
+            await run_call(ws, token, origin, brief.strip())
         except Exception as error:
             logger.warning("Voice connection closed with %s", type(error).__name__)
             if not ws.closed:
