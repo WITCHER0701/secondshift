@@ -1,24 +1,24 @@
-const form = document.querySelector('#voice-form');
-const input = document.querySelector('#voice-text');
-const log = document.querySelector('#voice-log');
-const sendButton = form.querySelector('button[type="submit"]');
-const mic = document.querySelector('#demo-mic');
-const reset = document.querySelector('#demo-reset');
-const readReplies = document.querySelector('#read-replies');
-const status = document.querySelector('#demo-status');
 const liveStart = document.querySelector('#live-start');
+const noMicLink = document.querySelector('#no-mic-demo');
+const walkthrough = document.querySelector('#text-demo');
+const walkthroughLanguage = document.querySelector('#walkthrough-language');
 const briefInput = document.querySelector('#business-brief');
 const briefExample = document.querySelector('#brief-example');
 const briefClear = document.querySelector('#brief-clear');
 const standardScenarios = document.querySelector('#standard-scenarios');
 const briefScenarios = document.querySelector('#brief-scenarios');
 const scenarioPrompt = document.querySelector('#scenario-prompt');
-const scenarioMarathi = document.querySelector('#scenario-marathi');
+const scenarioHindi = document.querySelector('#scenario-hindi');
+const pestControlPrompts = {
+  en: 'I found termites in my flat in Wakad. Can someone come tomorrow afternoon?',
+  hi: 'मेरे वाकड़ के फ्लैट में दीमक है। क्या कोई कल दोपहर निरीक्षण के लिए आ सकता है?',
+};
 const pestControlExample = [
-  'BrightHome Pest Control serves Pune and PCMC. The office is open from 8 AM to 8 PM.',
+  'BrightHome Pest Control is a fictional business serving Pune and PCMC. The office is open from 8 AM to 8 PM.',
   'Our team handles termite, cockroach and bed bug enquiries.',
   'For an after-hours inspection request, take the locality, property type, pest issue, preferred day and a sample callback number.',
   'The team confirms visit times and prices during the callback.',
+  'Use sample details only. Summarize the caller’s request and preferred time without confirming a booking or claiming the team was notified.',
 ].join('\n');
 const liveAudio = document.querySelector('#live-audio');
 const liveEnd = document.querySelector('#live-end');
@@ -32,11 +32,6 @@ const lineLabel = document.querySelector('#line-label');
 const backupStart = document.querySelector('#backup-start');
 const backupEnd = document.querySelector('#backup-end');
 const backupStatus = document.querySelector('#backup-status');
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let callId;
-let recognition;
-let sending = false;
 let live = false;
 let liveCall;
 let currentAttempt;
@@ -45,12 +40,8 @@ let backup;
 let backupAttempt;
 let backupTimeout;
 
-mic.hidden = !SpeechRecognition || !window.isSecureContext;
-document.querySelector('#read-option').hidden = !window.speechSynthesis;
-
-async function request(url, body) {
+async function request(url) {
   const response = await fetch(url, {
-    ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) {
@@ -61,37 +52,12 @@ async function request(url, body) {
   return response.json();
 }
 
-function addMessage(role, text) {
-  log.querySelector('.voice-placeholder')?.remove();
-  const line = document.createElement('p');
-  line.className = role;
-  const name = document.createElement('strong');
-  name.textContent = role === 'caller' ? 'You: ' : 'Receptionist: ';
-  line.append(name, text);
-  log.append(line);
-  log.scrollTop = log.scrollHeight;
-}
-
-function clearDemo() {
-  callId = undefined;
-  window.speechSynthesis?.cancel();
-  log.replaceChildren();
-  const hint = document.createElement('p');
-  hint.className = 'voice-placeholder';
-  hint.textContent = 'Try asking about opening hours.';
-  log.append(hint);
-  reset.hidden = true;
-  status.textContent = '';
-}
-
 function updateControls() {
-  const busy = sending || live || Boolean(backupAttempt);
-  sendButton.disabled = busy;
-  reset.disabled = busy;
-  mic.disabled = busy;
+  const busy = live || Boolean(backupAttempt);
   liveStart.disabled = busy;
   liveStart.hidden = live;
   briefInput.readOnly = live;
+  standardScenarios.disabled = live;
   briefExample.disabled = live;
   briefClear.disabled = live;
   liveEnd.hidden = !live;
@@ -99,17 +65,21 @@ function updateControls() {
   backupEnd.hidden = !backupAttempt;
 }
 
+function selectedScenario() {
+  return standardScenarios.querySelector('input:checked');
+}
+
 function updateBrief() {
   const brief = briefInput.value.trim();
   briefClear.hidden = briefInput.value === '';
   standardScenarios.hidden = Boolean(brief);
   briefScenarios.hidden = !brief;
-  const isPestControlExample = brief === pestControlExample;
-  scenarioMarathi.hidden = !isPestControlExample;
-  const prompt = isPestControlExample ? 'I found termites in my flat in Wakad. Can someone come tomorrow?'
-    : brief ? 'Can I arrange a visit for tomorrow?'
-    : standardScenarios.querySelector('input:checked').dataset.prompt;
-  scenarioPrompt.textContent = '“' + prompt + '”';
+  const scenario = selectedScenario();
+  const prompts = brief
+    ? (brief === pestControlExample ? pestControlPrompts : { en: 'Can I arrange a visit for tomorrow?', hi: 'क्या कल के लिए मुलाक़ात का समय मिल सकता है?' })
+    : (scenario.value === 'after-hours' ? pestControlPrompts : { en: scenario.dataset.prompt, hi: scenario.dataset.promptHi });
+  scenarioPrompt.textContent = '“' + prompts.en + '”';
+  scenarioHindi.textContent = '“' + prompts.hi + '”';
 }
 
 briefInput.addEventListener('input', updateBrief);
@@ -130,86 +100,17 @@ if (new URLSearchParams(window.location.search).get('example') === 'pest-control
 }
 updateBrief();
 
-form.addEventListener('submit', async event => {
+noMicLink.addEventListener('click', event => {
   event.preventDefault();
-  const text = input.value.trim();
-  if (!text || sending || live || backupAttempt) return;
-  sending = true;
-  recognition?.abort();
-  updateControls();
-  status.textContent = 'Waiting for the receptionist…';
-  try {
-    if (!callId) {
-      const start = await request('/api/voice/start', { channel: 'web' });
-      callId = start.callId;
-      addMessage('agent', start.reply);
-      reset.hidden = false;
-    }
-    const reply = await request('/api/voice/turn', { callId, text });
-    addMessage('caller', text);
-    addMessage('agent', reply.reply);
-    if (input.value.trim() === text) input.value = '';
-    status.textContent = '';
-    if (readReplies.checked) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(reply.reply);
-      utterance.lang = 'en-US';
-      window.speechSynthesis.speak(utterance);
-    }
-  } catch (error) {
-    if (error.status === 404) {
-      clearDemo();
-      status.textContent = 'The session expired. Send your message to start a new demo.';
-    } else {
-      status.textContent = error.status === 429 ? 'The demo is busy. Wait a moment and try again.' : 'Could not get a reply. Your message is still in the box.';
-    }
-  } finally {
-    sending = false;
-    updateControls();
-    input.focus();
-  }
+  walkthrough.open = true;
+  walkthrough.scrollIntoView({ block: 'start' });
+  document.querySelector('#demo-heading').focus({ preventScroll: true });
 });
-
-reset.addEventListener('click', () => {
-  clearDemo();
-  input.value = '';
-  input.focus();
-});
-readReplies.addEventListener('change', () => {
-  if (!readReplies.checked) window.speechSynthesis.cancel();
-});
-
-mic.addEventListener('click', () => {
-  if (recognition) { recognition.stop(); return; }
-  window.speechSynthesis?.cancel();
-  const listener = new SpeechRecognition();
-  recognition = listener;
-  listener.lang = 'en-US';
-  listener.onresult = event => {
-    input.value = event.results[0][0].transcript.slice(0, input.maxLength);
-    status.textContent = 'Review the transcription, then send it.';
-    input.focus();
-  };
-  listener.onerror = event => {
-    if (event.error !== 'aborted') {
-      status.textContent = event.error === 'not-allowed'
-        ? 'Microphone permission is blocked. You can type your message.'
-        : 'Browser speech input is unavailable. You can type your message.';
-    }
-  };
-  listener.onend = () => {
-    recognition = undefined;
-    mic.textContent = 'Use microphone';
-    if (status.textContent === 'Listening…') status.textContent = 'No speech captured. Try again or type your message.';
-  };
-  try {
-    listener.start();
-    mic.textContent = 'Stop listening';
-    status.textContent = 'Listening…';
-  } catch (_) {
-    listener.onend();
-    status.textContent = 'Could not start the microphone. You can type your message.';
-  }
+if (window.location.hash === '#text-demo') walkthrough.open = true;
+walkthroughLanguage.addEventListener('change', () => {
+  document.querySelectorAll('[data-demo-language]').forEach(transcript => {
+    transcript.hidden = transcript.dataset.demoLanguage !== walkthroughLanguage.value;
+  });
 });
 
 function setLiveState(state, label, message) {
@@ -225,10 +126,12 @@ function liveFinished(message, state = 'idle') {
   liveCall = undefined;
   delete consolePanel.dataset.speaking;
   liveAudio.hidden = true;
-  setLiveState(state, state === 'error' ? 'Call unavailable' : 'Ready to try', message);
+  const failed = state === 'error';
+  setLiveState(state, failed ? 'Call unavailable' : 'Ready to try',
+    failed ? message + ' Select Try without a microphone to continue.' : message);
   const restoreFocus = [liveEnd, liveAudio].includes(document.activeElement);
   updateControls();
-  if (restoreFocus) liveStart.focus();
+  if (restoreFocus) (failed ? noMicLink : liveStart).focus();
 }
 
 function showSoundControl() {
@@ -341,31 +244,30 @@ liveAudio.addEventListener('click', async () => {
     if (await call?.enableSound() && liveCall === call) {
       liveEnd.focus();
       liveAudio.hidden = true;
-      liveStatus.textContent = 'You’re connected. Speak in your preferred language.';
+      liveStatus.textContent = 'You’re connected. Try an English or Hindi prompt.';
     } else if (liveCall === call) {
       liveStatus.textContent = 'Couldn’t start sound. Check Speakers and sound test below.';
     }
   } catch (_) {
-    if (liveCall === call) liveStatus.textContent = 'Your browser couldn’t start audio. Try again or use the text demo.';
+    if (liveCall === call) liveStatus.textContent = 'Your browser couldn’t start audio. Try again or select Try without a microphone.';
   }
 });
 
 liveStart.addEventListener('click', async () => {
-  if (live || sending || backupAttempt) return;
-  const brief = briefInput.value.trim().slice(0, briefInput.maxLength);
+  if (live || backupAttempt) return;
+  const brief = briefInput.value.trim().slice(0, briefInput.maxLength)
+    || (selectedScenario().value === 'after-hours' ? pestControlExample : '');
   const attempt = Symbol();
   currentAttempt = attempt;
   live = true;
   liveEnd.textContent = 'Cancel';
   updateControls();
   liveEnd.focus();
-  recognition?.abort();
-  window.speechSynthesis?.cancel();
   setLiveState('connecting', 'Checking line', 'Checking availability…');
   const current = () => live && currentAttempt === attempt;
   try {
     if (!navigator.mediaDevices?.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) {
-      liveFinished('Microphone access is unavailable here. You can use the text demo below.', 'error');
+      liveFinished('Microphone access is unavailable here.', 'error');
       return;
     }
     const events = {
@@ -375,14 +277,14 @@ liveStart.addEventListener('click', async () => {
         liveEnd.textContent = 'Hang up';
         setLiveState('connected', 'On the line', soundOn === null
           ? 'Waiting for Sam’s audio…'
-          : 'You’re connected. Speak in your preferred language.');
+          : 'You’re connected. Try an English or Hindi prompt.');
         if (soundOn === false) showSoundControl();
       },
       soundReady() {
         if (!current()) return;
         if (document.activeElement === liveAudio) liveEnd.focus();
         liveAudio.hidden = true;
-        liveStatus.textContent = 'You’re connected. Speak in your preferred language.';
+        liveStatus.textContent = 'You’re connected. Try an English or Hindi prompt.';
       },
       soundNeeded() {
         if (current()) showSoundControl();
@@ -396,7 +298,7 @@ liveStart.addEventListener('click', async () => {
       closed(connected) {
         if (!current()) return;
         if (connected) liveFinished('Call ended.');
-        else liveFinished('The audio connection could not open. Try again or use the text demo.', 'error');
+        else liveFinished('The audio connection could not open.', 'error');
       },
     };
     const localCall = new SecondShiftVoiceTransport(events);
@@ -404,7 +306,7 @@ liveStart.addEventListener('click', async () => {
     const config = await request('/api/dograh/config');
     if (!current()) return;
     if (!config.configured) {
-      liveFinished('Sam is offline right now. Try the sample receptionist below.', 'error');
+      liveFinished('Sam is offline right now.', 'error');
       return;
     }
     if (config.transport === 'dograh-cloud') {
@@ -414,7 +316,7 @@ liveStart.addEventListener('click', async () => {
     const call = liveCall;
     setLiveState('connecting', 'Connecting', 'Allow microphone access if your browser asks.');
     connectTimeout = setTimeout(() => {
-      if (current()) liveFinished('Audio did not connect. Check microphone access or try the text demo.', 'error');
+      if (current()) liveFinished('Audio did not connect.', 'error');
     }, 35000);
     await call.start(config, brief, async (mediaOutput = false) => {
       usesMediaOutput = mediaOutput;
@@ -432,8 +334,8 @@ liveStart.addEventListener('click', async () => {
   } catch (error) {
     if (!current()) return;
     liveFinished(error?.name === 'NotAllowedError'
-      ? 'Allow microphone access and try again, or use the text demo.'
-      : 'The live agent is unavailable right now. Try the text demo.', 'error');
+      ? 'Allow microphone access to retry the call.'
+      : 'The live agent is unavailable right now.', 'error');
   }
 });
 
@@ -450,20 +352,18 @@ function finishBackup(message, stop = false) {
 }
 
 backupStart.addEventListener('click', async () => {
-  if (sending || live || backupAttempt) return;
+  if (live || backupAttempt) return;
   const attempt = Symbol();
   backupAttempt = attempt;
   backupEnd.textContent = 'Cancel backup call';
   backupStatus.textContent = 'Checking the backup line…';
   updateControls();
-  recognition?.abort();
-  window.speechSynthesis?.cancel();
   backupTimeout = setTimeout(() => finishBackup('The backup call timed out.', true), 30000);
   try {
     const config = await request('/api/vapi/config');
     if (backupAttempt !== attempt) return;
     if (!config.configured) {
-      finishBackup('The backup line is unavailable. You can still try the text demo.');
+      finishBackup('The backup line is unavailable. Try the after-hours walkthrough above.');
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -486,7 +386,7 @@ backupStart.addEventListener('click', async () => {
       if (backupAttempt === attempt) finishBackup('Backup call ended.');
     });
     backup.on('error', () => {
-      if (backupAttempt === attempt) finishBackup('The backup call could not connect. You can try the text demo.', true);
+      if (backupAttempt === attempt) finishBackup('The backup call could not connect. Try the after-hours walkthrough above.', true);
     });
     backupStatus.textContent = 'Connecting. Allow microphone access if asked.';
     await backup.start(config.assistantId);

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f0f1eb">
   <title>Project Enquiry | SecondShift</title>
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css?v=devices">
+  <link rel="stylesheet" href="/site.css?v=buyer-path">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -59,39 +59,32 @@
           </div>
         </fieldset>
 
-        <div class="form-fields">
-          <div class="field"><label for="fBudget">Monthly budget</label>
-            <select id="fBudget">
-              <option value="">Select…</option>
-              <option>Under $500</option>
-              <option>$500 – $1,000</option>
-              <option>$1,000 – $2,500</option>
-              <option>$2,500+</option>
-            </select>
-          </div>
-          <div class="field"><label for="fTimeline">Timeline</label>
-            <select id="fTimeline">
-              <option value="">Select…</option>
-              <option>ASAP — this week</option>
-              <option>Within a month</option>
-              <option>Exploring — 1-3 months</option>
-            </select>
-          </div>
+        <div class="field"><label for="fTimeline">Timeline</label>
+          <select id="fTimeline">
+            <option value="">Select…</option>
+            <option>ASAP — this week</option>
+            <option>Within a month</option>
+            <option>In 1–3 months</option>
+            <option>Not sure / still exploring</option>
+          </select>
         </div>
 
         <div class="field">
-          <label for="fMsg">What would you like us to build?</label>
-          <textarea id="fMsg" maxlength="4000" placeholder="Tell us about your current site, calls, or social posting and what you’d like to improve."></textarea>
+          <label for="fMsg" id="briefQuestion">What would you like us to build?</label>
+          <textarea id="fMsg" maxlength="4000" placeholder="Tell us what customers need to do and what gets in their way today."></textarea>
         </div>
 
         <button class="site-button site-button-primary" type="submit" id="submitBtn" disabled>Send my brief →</button>
-        <div class="form-status" id="formError" role="alert" tabindex="-1" hidden></div>
+        <div class="form-status" id="formError" role="alert" tabindex="-1" hidden>
+          <p id="formErrorText"></p>
+          <a class="site-text-link" href="mailto:rishi@secondshift.space">Send your enquiry by email</a>
+        </div>
       </form>
         <noscript><p>Enable JavaScript to send an enquiry through this form.</p></noscript>
       </div>
       <aside class="site-panel site-panel-dark">
         <h2>What happens next?</h2>
-        <p>Rishi reviews your brief and follows up to understand your goals, your current tools, and the scope of the build.</p>
+        <p>Rishi reviews your brief and follows up about your goals and current tools. Once the scope is clear, your quote will show setup costs and any ongoing fees separately.</p>
         <p>Prefer email? Write to <a class="site-text-link" href="mailto:rishi@secondshift.space">rishi@secondshift.space</a>.</p>
       </aside>
     </div>
@@ -114,15 +107,41 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const urlParams = new URLSearchParams(location.search);
-
-  const wanted = urlParams.get('auto');
-  $('autoPicker').querySelectorAll('input').forEach(input => { input.checked = input.value === wanted; });
+  const wanted = new URLSearchParams(location.search).get('auto');
+  const picker = $('autoPicker');
+  const inputs = [...picker.querySelectorAll('input')];
+  const preselected = inputs.find(input => input.value === wanted);
+  if (preselected) preselected.checked = true;
+  const questions = {
+    'social-content-publishing': [
+      'Where do your content assets live, and who approves posts?',
+      'For example, product photos from your store or Drive, with approvals from your marketing lead.',
+    ],
+    'voice-agent': [
+      'How are calls handled today?',
+      'Tell us who answers during and after opening hours, and what should happen when someone needs a callback.',
+    ],
+    'website-development': [
+      'What should customers be able to do on your site?',
+      'Share your current site, if you have one, and the main action visitors should take.',
+    ],
+  };
+  const selectedServices = () => inputs.filter(input => input.checked).map(input => input.value);
+  function updateQuestion() {
+    const services = selectedServices();
+    const [question, placeholder] = services.length === 1
+      ? questions[services[0]]
+      : ['What would you like us to build?', 'Tell us what customers need to do and what gets in their way today.'];
+    $('briefQuestion').textContent = question;
+    $('fMsg').placeholder = placeholder;
+  }
+  picker.addEventListener('change', updateQuestion);
+  updateQuestion();
   $('submitBtn').disabled = false;
 
   function showErrors(errors) {
     const box = $('formError');
-    box.textContent = errors.join(' ');
+    $('formErrorText').textContent = errors.join(' ');
     box.hidden = false;
     box.focus();
   }
@@ -130,7 +149,7 @@
   $('dealForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('formError').hidden = true;
-    const slugs = [...document.querySelectorAll('#autoPicker input:checked')].map(i => i.value);
+    const slugs = selectedServices();
     if (!slugs.length) { showErrors(['Choose at least one service.']); return; }
     const payload = {
       name: $('fName').value,
@@ -138,14 +157,18 @@
       company: $('fCompany').value,
       industry: $('fIndustry').value,
       automationSlugs: slugs,
-      monthlyBudget: $('fBudget').value,
       timeline: $('fTimeline').value,
       message: $('fMsg').value,
     };
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      const res = await fetch('/api/deals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch('/api/deals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
+      });
       const j = await res.json();
       if (!res.ok) { showErrors(j.errors || [j.error || 'Something went wrong']); return; }
       // success

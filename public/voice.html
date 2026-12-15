@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#f0f1eb">
   <title>Voice Lab | SecondShift</title>
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css?v=liquid-burst">
-  <link rel="stylesheet" href="/voice.css?v=business-brief">
+  <link rel="stylesheet" href="/site.css?v=buyer-path">
+  <link rel="stylesheet" href="/voice.css?v=buyer-path">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=business-brief" defer></script>
-  <script src="/voice-demo.js?v=business-brief" defer></script>
+  <script src="/voice-demo.js?v=buyer-path" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
         <div class="call-story-copy">
           <p class="eyebrow">SecondShift Voice Lab</p>
           <h1 id="story-title">Meet Sam,<br>your AI <span>receptionist.</span></h1>
-          <p class="story-caption">See how Sam handles an incoming call, then try the live demo in your preferred language.</p>
+          <p class="story-caption">See how Sam handles an after-hours enquiry, then try a live call or read the sample conversation.</p>
           <a class="story-cta" href="#live-demo">Try Sam live <span aria-hidden="true">↓</span></a>
           <div class="story-steps" aria-hidden="true">
             <ol class="story-progress"><li></li><li></li><li></li></ol>
@@ -91,8 +91,8 @@
 
     <section class="live-demo" id="live-demo" aria-labelledby="live-title" tabindex="-1">
       <header class="live-intro">
-        <h2 id="live-title">Try Sam live</h2>
-        <p>Tap Call Sam and allow microphone access. Start speaking in your preferred language.</p>
+        <h2 id="live-title">Try an after-hours enquiry</h2>
+        <p>Call Sam with an English or Hindi prompt, or walk through the same example without a microphone.</p>
       </header>
       <section class="business-brief" aria-labelledby="business-brief-label">
         <div class="brief-heading">
@@ -102,9 +102,9 @@
             <button type="button" id="brief-clear" hidden>Clear brief</button>
           </div>
         </div>
-        <p id="brief-help">Add your business hours, what callers ask for, and what Sam should collect. Leave this blank for the standard demo.</p>
+        <p id="brief-help">Add your business hours, what callers ask for, and what Sam should collect. Leave this blank to use the selected example.</p>
         <textarea id="business-brief" rows="4" maxlength="1000" autocomplete="off" aria-describedby="brief-help brief-privacy" placeholder="Business name, service area, opening hours, and what should happen when someone calls"></textarea>
-        <p id="brief-privacy">Use sample details. The brief is sent to Dograh for the demo call.</p>
+        <p id="brief-privacy">Use fictional details only. Your brief is sent to the voice provider when you start a live call.</p>
       </section>
     <div class="voice-grid">
       <section class="voice-console" aria-labelledby="live-heading" data-state="idle">
@@ -120,17 +120,19 @@
         </div>
 
         <div class="suggestion">
-          <p class="suggestion-label">Try saying</p>
-          <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“What kinds of tasks can SecondShift automate?”</p>
-          <p class="suggestion-marathi" id="scenario-marathi" lang="mr" hidden>“माझ्या घरात वाळवी दिसली आहे. मी वाकडमध्ये राहतो. उद्या तपासणीसाठी कोणी येऊ शकेल का?”</p>
+          <p class="suggestion-label">Try saying · English</p>
+          <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“I found termites in my flat in Wakad. Can someone come tomorrow afternoon?”</p>
+          <p class="suggestion-label suggestion-translation">Hindi</p>
+          <p class="suggestion-hindi" id="scenario-hindi" lang="hi" aria-live="polite">“मेरे वाकड़ के फ्लैट में दीमक है। क्या कोई कल दोपहर निरीक्षण के लिए आ सकता है?”</p>
         </div>
 
         <div class="call-actions">
           <button id="live-start" type="button" class="primary" aria-describedby="live-demo-notice"><span class="mic-mark" aria-hidden="true"></span>Call Sam</button>
           <button id="live-audio" type="button" class="primary" hidden>Enable sound</button>
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
+          <a class="site-button" href="#text-demo" id="no-mic-demo">Try without a microphone</a>
           <p id="live-status" role="status">Uses your microphone during the call.</p>
-          <p id="live-demo-notice">Demo for adults. Use sample details only. For India calls, Google may use demo audio to improve its products.</p>
+          <p id="live-demo-notice">Demo for adults. Use fictional details only. Live calls send audio to a voice provider. For India calls, Google may use demo audio to improve its products.</p>
         </div>
         <details class="voice-output" id="voice-output">
           <summary>Speakers and sound test</summary>
@@ -148,19 +150,23 @@
           <legend id="scenarios-heading">What to ask Sam</legend>
           <div class="scenario-list">
             <label class="scenario">
-              <input type="radio" name="scenario" value="overview" checked data-prompt="What kinds of tasks can SecondShift automate?">
+              <input type="radio" name="scenario" value="after-hours" checked>
+              <span class="scenario-content"><strong>Take an after-hours enquiry</strong><span>Ask for a pest inspection and leave a callback request.</span></span>
+            </label>
+            <label class="scenario">
+              <input type="radio" name="scenario" value="overview" data-prompt="What kinds of tasks can SecondShift automate?" data-prompt-hi="SecondShift किस तरह के काम ऑटोमेट कर सकता है?">
               <span class="scenario-content"><strong>Explore automations</strong><span>Find out what SecondShift can build.</span></span>
             </label>
             <label class="scenario">
-              <input type="radio" name="scenario" value="missed-calls" data-prompt="Can a voice agent answer missed calls after we close?">
+              <input type="radio" name="scenario" value="missed-calls" data-prompt="Can a voice agent answer missed calls after we close?" data-prompt-hi="क्या वॉइस एजेंट दुकान बंद होने के बाद आने वाली कॉल उठा सकता है?">
               <span class="scenario-content"><strong>Handle missed calls</strong><span>Ask how an agent could help after hours.</span></span>
             </label>
             <label class="scenario">
-              <input type="radio" name="scenario" value="pricing" data-prompt="What affects the price of a custom voice agent?">
+              <input type="radio" name="scenario" value="pricing" data-prompt="What affects the price of a custom voice agent?" data-prompt-hi="कस्टम वॉइस एजेंट की कीमत किन बातों पर निर्भर करती है?">
               <span class="scenario-content"><strong>Ask about pricing</strong><span>Find out what goes into a quote.</span></span>
             </label>
             <label class="scenario">
-              <input type="radio" name="scenario" value="next-steps" data-prompt="What would you need from me to get started?">
+              <input type="radio" name="scenario" value="next-steps" data-prompt="What would you need from me to get started?" data-prompt-hi="शुरू करने के लिए आपको मुझसे क्या जानकारी चाहिए?">
               <span class="scenario-content"><strong>Plan a project</strong><span>Talk through the first steps for your business.</span></span>
             </label>
           </div>
@@ -173,40 +179,51 @@
             <li>Ask Sam to repeat what your team would receive.</li>
           </ol>
         </div>
+        <section class="callback-example" id="sample-callback" aria-labelledby="callback-title">
+          <h3 id="callback-title">What your team could receive</h3>
+          <p>Sample callback request</p>
+          <dl>
+            <dt>Request</dt><dd>Termite inspection for a flat in Wakad</dd>
+            <dt>Preferred time</dt><dd>Tomorrow afternoon</dd>
+            <dt>Callback</dt><dd>Sample number ending 0100</dd>
+            <dt>Next action</dt><dd>Team calls back to confirm availability and pricing</dd>
+          </dl>
+          <p>Sam can answer FAQs or capture a callback. Live transfers and confirmed bookings depend on the systems agreed and tested for your project.</p>
+        </section>
       </section>
     </div>
     </section>
 
     <div class="voice-options-panel">
       <details class="extra" id="text-demo">
-        <summary><span>Try the sample receptionist in text</span></summary>
+        <summary><span>Walk through an after-hours enquiry</span></summary>
         <section class="voice-card" aria-labelledby="demo-heading">
-          <h2 id="demo-heading">Sample auto shop</h2>
-          <p>Ask about opening hours or try making a demo appointment with fictional details.</p>
-          <div id="voice-log" class="conversation" role="log" aria-label="Demo conversation">
-            <p class="voice-placeholder">Try “When are you open?” or “I’d like to book an oil change.”</p>
+          <h2 id="demo-heading" tabindex="-1">Pest control callback walkthrough</h2>
+          <p>Read the fictional conversation and see the request the team would receive.</p>
+          <div class="walkthrough-language">
+            <label for="walkthrough-language">Conversation language</label>
+            <select id="walkthrough-language"><option value="en">English</option><option value="hi">Hindi</option></select>
           </div>
-          <form id="voice-form">
-            <label for="voice-text" class="visually-hidden">Your message</label>
-            <div class="voice-compose">
-              <input id="voice-text" maxlength="500" required placeholder="Type a message…" autocomplete="off">
-              <button class="primary" type="submit">Send</button>
-            </div>
-            <div class="voice-options">
-              <button id="demo-mic" type="button" hidden>Use microphone</button>
-              <label id="read-option" hidden><input id="read-replies" type="checkbox"> Read replies aloud</label>
-              <button id="demo-reset" type="button" hidden>Start over</button>
-            </div>
-          </form>
-          <p id="demo-status" role="status"></p>
-          <noscript><p>Enable JavaScript to use the voice demo.</p></noscript>
+          <div class="conversation" data-demo-language="en" lang="en">
+            <p class="caller"><strong>Caller</strong> I found termites in my flat in Wakad. Can someone come tomorrow afternoon?</p>
+            <p><strong>Sam</strong> I can take an inspection request for Wakad. What number can the team call you back on?</p>
+            <p class="caller"><strong>Caller</strong> Please use my sample number ending 0100.</p>
+            <p><strong>Sam</strong> I’ve noted a termite inspection for your flat, with tomorrow afternoon as your preference. The team will call back to confirm whether a slot is available and discuss pricing.</p>
+          </div>
+          <div class="conversation" data-demo-language="hi" lang="hi" hidden>
+            <p class="caller"><strong>कॉलर</strong> मेरे वाकड़ के फ्लैट में दीमक है। क्या कोई कल दोपहर निरीक्षण के लिए आ सकता है?</p>
+            <p><strong>सैम</strong> मैं वाकड़ में निरीक्षण का अनुरोध दर्ज कर सकता हूँ। हमारी टीम आपको किस नंबर पर वापस कॉल करे?</p>
+            <p class="caller"><strong>कॉलर</strong> मेरा उदाहरण नंबर इस्तेमाल करें, जिसके आखिरी चार अंक 0100 हैं।</p>
+            <p><strong>सैम</strong> मैंने आपके फ्लैट में दीमक के निरीक्षण का अनुरोध और कल दोपहर की पसंद दर्ज कर ली है। टीम उपलब्ध समय और कीमत बताने के लिए आपको वापस कॉल करेगी।</p>
+          </div>
+          <a class="site-text-link walkthrough-result" href="#sample-callback">See the sample callback request <span aria-hidden="true">↑</span></a>
         </section>
       </details>
       <details class="extra" id="backup-line">
         <summary><span>Other ways to call</span></summary>
         <div class="voice-card">
           <h2>Backup voice line</h2>
-          <p>Talk to the same sample auto shop you can try in text.</p>
+          <p>Try a separate sample business over a live call. This line also needs microphone access.</p>
           <button id="backup-start" type="button" class="primary">Start backup call</button>
           <button id="backup-end" type="button" hidden>Hang up backup call</button>
           <p id="backup-status" role="status"></p>
