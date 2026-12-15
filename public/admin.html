@@ -286,6 +286,10 @@
         statusLine.textContent = 'Google Sheets is disconnected. Enquiries use the website’s lead list.';
         return;
       }
+      if (mode === 'direct') {
+        statusLine.textContent = 'Google Sheets confirms each enquiry before the website issues a reference.';
+        return;
+      }
       if (mode === 'misconfigured' || !counts) {
         statusLine.textContent = 'Delivery needs attention. ' + (issue || 'Try opening this panel again.');
         return;

@@ -439,16 +439,23 @@ app.post('/api/deals', writeLimiter, async (req, res) => {
   if (errors.length) return res.status(400).json({ errors });
 
   const lead = store.prepareLead({ name, email, company, industry, automationSlugs, message, monthlyBudget, timeline });
-  const durable = leadDelivery.mode === 'ready';
+  const direct = leadDelivery.mode === 'direct';
+  if (direct && typeof fields.submissionKey === 'string' && /^[a-f0-9]{32}$/.test(fields.submissionKey)) {
+    const submission = [fields.submissionKey, name, email, company, industry, automationSlugs, message, monthlyBudget, timeline];
+    const digest = crypto.createHash('sha256').update(JSON.stringify(submission)).digest('hex');
+    lead.id = 'lead_' + digest.slice(0, 12);
+  }
+  const durable = direct || leadDelivery.mode === 'ready';
+  let receipt;
   try {
-    if (durable) await leadDelivery.enqueue(lead);
-  } catch {
-    console.warn('[lead-delivery] Could not confirm durable enquiry storage');
+    if (leadDelivery.mode !== 'disabled') receipt = await leadDelivery.accept(lead);
+  } catch (error) {
+    console.warn('[lead-delivery] Could not confirm durable enquiry storage', error.code || 'STORAGE_UNAVAILABLE');
     return res.status(503).json({ error: 'We couldn’t save your brief right now. Your entries are still here. Please try again or use the email link.' });
   }
   try {
     store.rememberLeads([lead]);
-    store.addEvent('deal_requested', { leadId: lead.id, slugs: lead.automationSlugs });
+    if (!receipt?.duplicate) store.addEvent('deal_requested', { leadId: lead.id, slugs: lead.automationSlugs });
   } catch {
     console.warn('[lead-delivery] Could not update the website’s enquiry list');
     if (!durable) return res.status(503).json({ error: 'We couldn’t save your brief right now. Please try again or use the email link.' });

@@ -12,12 +12,13 @@ function createLeadDelivery({ env = process.env, fetchImpl = globalThis.fetch, n
   const dedicatedDb = Boolean(env.LEADS_FIREBASE_DB_URL || env.LEADS_FIREBASE_DB_SECRET);
   const database = (dedicatedDb ? env.LEADS_FIREBASE_DB_URL : env.FIREBASE_DB_URL)?.trim();
   const databaseSecret = dedicatedDb ? env.LEADS_FIREBASE_DB_SECRET : env.FIREBASE_DB_SECRET;
-  const requested = Boolean(endpoint || secret);
+  const direct = env.LEADS_DELIVERY_MODE === 'direct';
+  const requested = Boolean(endpoint || secret || direct);
   const issue = !requested ? null
     : !scriptUrl.test(endpoint || '') || !/^[a-f0-9]{64}$/.test(secret || '') ? 'INVALID_SHEETS_SETTINGS'
-    : !databaseUrl.test(database || '') || !databaseSecret?.trim() ? 'DURABLE_STORE_REQUIRED'
+    : !direct && (!databaseUrl.test(database || '') || !databaseSecret?.trim()) ? 'DURABLE_STORE_REQUIRED'
     : null;
-  const mode = !requested ? 'disabled' : issue ? 'misconfigured' : 'ready';
+  const mode = !requested ? 'disabled' : issue ? 'misconfigured' : direct ? 'direct' : 'ready';
   let sender;
   let draining = false;
   let started = false;
@@ -56,6 +57,17 @@ function createLeadDelivery({ env = process.env, fetchImpl = globalThis.fetch, n
     if (result.conflict || result.value?.lead?.id !== lead.id) throw new Error('ENQUIRY_NOT_CONFIRMED');
   }
 
+  async function sendToSheets(lead) {
+    sender ||= import('./sheets-connector.mjs').then(({ createSheetsConnector }) => createSheetsConnector({ env, fetchImpl }));
+    const send = await sender;
+    return send({ ...lead, submittedAt: new Date(lead.createdAt).toISOString() });
+  }
+
+  async function accept(lead) {
+    if (mode === 'direct') return sendToSheets(lead);
+    return enqueue(lead);
+  }
+
   async function deliver(id) {
     const { value: record, etag } = await readOrWrite(id, { tag: true });
     if (record?.state !== 'pending' || record.nextAttemptAt > now()) return;
@@ -70,9 +82,7 @@ function createLeadDelivery({ env = process.env, fetchImpl = globalThis.fetch, n
     const attempts = record.attempts + 1;
     let outcome;
     try {
-      sender ||= import('./sheets-connector.mjs').then(({ createSheetsConnector }) => createSheetsConnector({ env, fetchImpl }));
-      const send = await sender;
-      await send({ ...record.lead, submittedAt: new Date(record.lead.createdAt).toISOString() });
+      await sendToSheets(record.lead);
       outcome = { state: 'delivered', deliveredAt: new Date(now()).toISOString() };
     } catch (error) {
       const code = permanentErrors.has(error.code) ? error.code
@@ -159,7 +169,7 @@ function createLeadDelivery({ env = process.env, fetchImpl = globalThis.fetch, n
     setInterval(tick, 30_000).unref();
   }
 
-  return { mode, enqueue, drain, status, requeue, restoreLeads, start };
+  return { mode, accept, enqueue, drain, status, requeue, restoreLeads, start };
 }
 
 module.exports = { createLeadDelivery };

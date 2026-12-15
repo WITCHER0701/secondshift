@@ -147,6 +147,10 @@
     box.focus();
   }
 
+  const submissionKey = window.crypto?.getRandomValues
+    ? Array.from(window.crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+    : undefined;
+
   $('dealForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('formError').hidden = true;
@@ -160,6 +164,7 @@
       automationSlugs: slugs,
       timeline: $('fTimeline').value,
       message: $('fMsg').value,
+      submissionKey,
     };
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'Sending…';

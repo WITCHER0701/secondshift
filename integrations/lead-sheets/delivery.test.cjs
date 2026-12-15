@@ -79,6 +79,23 @@ function fixture() {
   };
 }
 
+test('direct mode requires a Sheets acknowledgement and deduplicates a retry without Firebase', async () => {
+  const fx = fixture();
+  const direct = fx.worker({
+    LEADS_APPS_SCRIPT_URL: env.LEADS_APPS_SCRIPT_URL,
+    LEADS_SHARED_SECRET: env.LEADS_SHARED_SECRET,
+    LEADS_DELIVERY_MODE: 'direct',
+  });
+  assert.equal((await direct.status()).mode, 'direct');
+  fx.sheets('lose-ack');
+  await assert.rejects(direct.accept(lead), { code: 'NOT_CONFIRMED' });
+  fx.sheets(undefined);
+  assert.deepEqual(await direct.accept(lead), { id: lead.id, duplicate: true });
+  assert.equal(fx.rows.get(lead.id).email, lead.email);
+  assert.equal(fx.records.size, 0);
+  assert.equal(fx.rows.size, 1);
+});
+
 test('preserves a retry after a worker restart and deduplicates a lost Sheets acknowledgement', async () => {
   const fx = fixture();
   const first = fx.worker();
