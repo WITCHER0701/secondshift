@@ -26,6 +26,8 @@ if (fs.existsSync(ENV_FILE)) {
 }
 
 const store = require('./data-store');
+const { createLeadDelivery } = require('./integrations/lead-sheets/delivery');
+const leadDelivery = createLeadDelivery();
 const voice = require('./voice-agent');
 const responder = require('./lead-responder');
 const content = require('./content-engine');
@@ -420,18 +422,37 @@ app.post('/api/testdrive', (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/deals', writeLimiter, (req, res) => {
-  const { name, email, company, industry, automationSlugs, message, monthlyBudget, timeline } = req.body || {};
+const ENQUIRY_SERVICES = new Set(['social-content-publishing', 'voice-agent', 'website-development']);
+app.post('/api/deals', writeLimiter, async (req, res) => {
+  const fields = req.body || {};
+  const normalize = (field) => typeof fields[field] === 'string' ? fields[field].trim() : '';
+  const [name, email, company, industry, message, monthlyBudget, timeline] =
+    ['name', 'email', 'company', 'industry', 'message', 'monthlyBudget', 'timeline'].map(normalize);
+  const automationSlugs = Array.isArray(fields.automationSlugs) ? [...new Set(fields.automationSlugs)] : [];
   const errors = [];
-  if (!name || String(name).trim().length < 2) errors.push('Please tell us your name.');
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email))) errors.push('A valid email is required.');
-  if (!company || String(company).trim().length < 2) errors.push('Company name is required.');
-  if (!Array.isArray(automationSlugs) || automationSlugs.length === 0) errors.push('Pick at least one automation.');
-  if (String(message || '').length > 4000) errors.push('Message too long.');
+  if (name.length < 2 || name.length > 500) errors.push('Enter a name between 2 and 500 characters.');
+  if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('A valid email is required.');
+  if (company.length < 2 || company.length > 500) errors.push('Enter a business name between 2 and 500 characters.');
+  if (!automationSlugs.length || automationSlugs.some(slug => !ENQUIRY_SERVICES.has(slug))) errors.push('Choose at least one listed service.');
+  if (industry.length > 300 || timeline.length > 300) errors.push('Industry and timeline must be under 300 characters.');
+  if (message.length > 4000) errors.push('Message too long.');
   if (errors.length) return res.status(400).json({ errors });
 
-  const lead = store.createLead({ name, email, company, industry, automationSlugs, message, monthlyBudget, timeline });
-  store.addEvent('deal_requested', { leadId: lead.id, slugs: lead.automationSlugs });
+  const lead = store.prepareLead({ name, email, company, industry, automationSlugs, message, monthlyBudget, timeline });
+  const durable = leadDelivery.mode === 'ready';
+  try {
+    if (durable) await leadDelivery.enqueue(lead);
+  } catch {
+    console.warn('[lead-delivery] Could not confirm durable enquiry storage');
+    return res.status(503).json({ error: 'We couldn’t save your brief right now. Your entries are still here. Please try again or use the email link.' });
+  }
+  try {
+    store.rememberLeads([lead]);
+    store.addEvent('deal_requested', { leadId: lead.id, slugs: lead.automationSlugs });
+  } catch {
+    console.warn('[lead-delivery] Could not update the website’s enquiry list');
+    if (!durable) return res.status(503).json({ error: 'We couldn’t save your brief right now. Please try again or use the email link.' });
+  }
   res.json({ ok: true, id: lead.id, message: 'Brief received. You\u2019ll hear back within one business day.' });
 });
 
@@ -682,6 +703,15 @@ app.post('/admin/login', loginLimiter, (req, res) => {
 });
 app.post('/admin/logout', (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get('/admin/api/leads', requireAdmin, (req, res) => res.json({ leads: store.listLeads() }));
+app.get('/admin/api/lead-delivery', requireAdmin, async (req, res) => res.json(await leadDelivery.status()));
+app.post('/admin/api/lead-delivery/:id/requeue', requireAdmin, writeLimiter, async (req, res) => {
+  try {
+    if (!await leadDelivery.requeue(req.params.id)) return res.status(409).json({ error: 'This enquiry isn’t eligible for retry.' });
+    res.json({ ok: true });
+  } catch {
+    res.status(503).json({ error: 'The enquiry delivery store is unavailable.' });
+  }
+});
 app.get('/admin/api/events', requireAdmin, (req, res) => res.json({ events: store.listEvents(100) }));
 app.get('/admin/api/stats', requireAdmin, (req, res) => res.json(store.stats()));
 app.post('/admin/api/leads/:id', requireAdmin, (req, res) => {
@@ -913,13 +943,17 @@ if (require.main === module) {
     console.log('[monitor] Telegram not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) — running without remote eyes');
   }
 
-  (async () => {
+  const cloudRestored = (async () => {
     const r = await store.cloudRestore();
     if (r.restored) console.log('[cloud] ✔ Restored newer data from ' + store.cloudStatus().provider + ' (' + r.remoteUpdatedAt + ') — local copy backed up as lab.json.local-backup');
     else if (r.reason && !/local mode|local is newer/.test(r.reason)) console.log('[cloud] note: ' + r.reason);
   })();
   const server = app.listen(PORT, () => {
     attachFreeLineWs(server); // websocket passthrough for the free line
+    leadDelivery.start(async leads => {
+      await cloudRestored;
+      store.rememberLeads(leads);
+    });
     const cs = store.cloudStatus();
     console.log('──────────────────────────────────────────');
     console.log('  SecondShift — by Rishi Raj Singh');

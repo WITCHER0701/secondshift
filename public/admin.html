@@ -176,6 +176,11 @@
           <tbody id="leadRows"></tbody>
         </table>
       </div>
+      <details id="leadDeliveryPanel">
+        <summary>Google Sheets delivery</summary>
+        <p id="leadDeliveryStatus" role="status"></p>
+        <ul id="leadDeliveryFailures" hidden></ul>
+      </details>
     </div>
     <div>
       <div class="panel">
@@ -266,6 +271,56 @@
     clearInterval(window._poll);
     window._poll = setInterval(load, 12000);
   }
+
+  async function loadLeadDelivery() {
+    const statusLine = $('leadDeliveryStatus');
+    const failures = $('leadDeliveryFailures');
+    statusLine.textContent = 'Checking delivery…';
+    failures.replaceChildren();
+    failures.hidden = true;
+    try {
+      const response = await fetch('/admin/api/lead-delivery');
+      if (!response.ok) throw new Error();
+      const { mode, counts, issue, failed } = await response.json();
+      if (mode === 'disabled') {
+        statusLine.textContent = 'Google Sheets is disconnected. Enquiries use the website’s lead list.';
+        return;
+      }
+      if (mode === 'misconfigured' || !counts) {
+        statusLine.textContent = 'Delivery needs attention. ' + (issue || 'Try opening this panel again.');
+        return;
+      }
+      statusLine.textContent = `${counts.delivered} delivered · ${counts.pending} pending · ${counts.failed} need attention`
+        + (issue ? ' · ' + issue : '');
+      for (const row of failed) {
+        const entry = document.createElement('li');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Retry';
+        retry.setAttribute('aria-label', 'Retry ' + row.id);
+        retry.addEventListener('click', async () => {
+          retry.disabled = true;
+          try {
+            const response = await fetch('/admin/api/lead-delivery/' + encodeURIComponent(row.id) + '/requeue', { method: 'POST' });
+            if (!response.ok) throw new Error();
+            await loadLeadDelivery();
+          } catch (_) {
+            retry.disabled = false;
+            statusLine.textContent = 'Could not retry this enquiry. Check the delivery settings and try again.';
+          }
+        });
+        entry.append(document.createTextNode(`${row.id} · ${row.error} `), retry);
+        failures.append(entry);
+      }
+      failures.hidden = failed.length === 0;
+    } catch (_) {
+      statusLine.textContent = 'Could not check delivery status.';
+    }
+  }
+
+  $('leadDeliveryPanel').addEventListener('toggle', () => {
+    if ($('leadDeliveryPanel').open) void loadLeadDelivery();
+  });
 
   async function load() {
     const [stats, leads, events, clients, invoices, calls, appts, lthreads, contents] = await Promise.all([

@@ -48,8 +48,8 @@ function upsertAutomation(a) {
 }
 
 // ── Leads (deal requests from businesses) ────────────────────────────
-function createLead({ name, email, company, industry, automationSlugs, message, monthlyBudget, timeline }) {
-  const lead = {
+function prepareLead({ name, email, company, industry, automationSlugs, message, monthlyBudget, timeline }) {
+  return {
     id: uid('lead'),
     name: String(name || '').trim(),
     email: String(email || '').trim(),
@@ -64,8 +64,23 @@ function createLead({ name, email, company, industry, automationSlugs, message, 
     testDrives: 0,
     createdAt: now(),
   };
-  data.leads.push(lead);
-  save();
+}
+function rememberLeads(leads) {
+  const known = new Set(data.leads.map((lead) => lead.id));
+  const additions = leads.filter((lead) => !known.has(lead.id));
+  if (!additions.length) return;
+  const previous = data.leads;
+  data.leads = previous.concat(additions);
+  try {
+    save();
+  } catch (error) {
+    data.leads = previous;
+    throw error;
+  }
+}
+function createLead(fields) {
+  const lead = prepareLead(fields);
+  rememberLeads([lead]);
   return lead;
 }
 function listLeads() {
@@ -256,7 +271,7 @@ function stats() {
   };
 }
 
-module.exports = { save, uid, now, listAutomations, getAutomation, upsertAutomation, createLead, listLeads, updateLead, addEvent, listEvents, stats,
+module.exports = { save, uid, now, listAutomations, getAutomation, upsertAutomation, createLead, prepareLead, rememberLeads, listLeads, updateLead, addEvent, listEvents, stats,
   createClient, listClients, updateClient, generateInvoice, listInvoices, markInvoicePaid, clientMonthly,
   saveCall, listCalls, createAppointment, listAppointments,
   upsertLeadRecord, getLeadRecord, listLeadRecords, saveContent, listContents, dataFileHealth,

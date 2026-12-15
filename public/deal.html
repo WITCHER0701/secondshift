@@ -30,11 +30,11 @@
       <div class="site-panel">
       <form id="dealForm" class="site-form">
         <div class="form-fields">
-          <div class="field"><label for="fName">Your name *</label><input id="fName" required autocomplete="name" placeholder="Alex Smith"></div>
-          <div class="field"><label for="fEmail">Work email *</label><input id="fEmail" required type="email" autocomplete="email" placeholder="alex@company.com"></div>
+          <div class="field"><label for="fName">Your name *</label><input id="fName" required maxlength="500" autocomplete="name" placeholder="Alex Smith"></div>
+          <div class="field"><label for="fEmail">Work email *</label><input id="fEmail" required type="email" maxlength="320" autocomplete="email" placeholder="alex@company.com"></div>
         </div>
         <div class="form-fields">
-          <div class="field"><label for="fCompany">Business name *</label><input id="fCompany" required autocomplete="organization" placeholder="Sunny Auto Repair"></div>
+          <div class="field"><label for="fCompany">Business name *</label><input id="fCompany" required maxlength="500" autocomplete="organization" placeholder="Sunny Auto Repair"></div>
           <div class="field"><label for="fIndustry">Industry</label>
             <select id="fIndustry">
               <option value="">Select…</option>
@@ -74,7 +74,8 @@
           <textarea id="fMsg" maxlength="4000" placeholder="Tell us what customers need to do and what gets in their way today."></textarea>
         </div>
 
-        <button class="site-button site-button-primary" type="submit" id="submitBtn" disabled>Send my brief →</button>
+        <button class="site-button site-button-primary" type="submit" id="submitBtn" aria-describedby="followUpNotice" disabled>Send my brief →</button>
+        <small id="followUpNotice">The SecondShift team will use your work email to follow up about your brief.</small>
         <div class="form-status" id="formError" role="alert" tabindex="-1" hidden>
           <p id="formErrorText"></p>
           <a class="site-text-link" href="mailto:rishi@secondshift.space">Send your enquiry by email</a>
