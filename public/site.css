@@ -83,6 +83,13 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .case-feature p { max-width: 620px; }
 .case-feature .site-actions { margin-top: 0; }
+#featured-case { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
+#featured-case .site-actions { margin-top: 18px; }
+.case-images { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.case-images figure { min-width: 0; margin: 0; }
+.case-images img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 12px; }
+.case-images figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 650; }
+@media (max-width: 700px) { #featured-case { grid-template-columns: 1fr; } }
 .faq summary { font-weight: 650; cursor: pointer; padding: 12px 0; }
 .faq details + details { border-top: 1px solid var(--line); }
 .faq details p { padding-bottom: 14px; }
@@ -94,6 +101,8 @@ button:disabled { cursor: default; opacity: .55; }
   width: 100%; min-height: 44px; padding: 9px 10px; background: #f7faf5; color: var(--ink);
   border: 1px solid var(--line); border-radius: 9px; font: inherit; font-weight: 400;
 }
+#receiptEmail { overflow-wrap: anywhere; }
+.site-form input:not([type="checkbox"]), .site-form select, .site-form textarea { font-size: 16px; }
 .site-form textarea { min-height: 110px; resize: vertical; }
 .site-form fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
 .site-form legend { font-size: 14px; font-weight: 640; margin-bottom: 8px; }

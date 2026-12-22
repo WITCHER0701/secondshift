@@ -6,8 +6,15 @@
   <meta name="description" content="Enquire about SecondShift’s social automation, AI voice receptionist, or website development.">
   <meta name="theme-color" content="#f0f1eb">
   <title>Project Enquiry | SecondShift</title>
+  <meta property="og:title" content="Project Enquiry | SecondShift">
+  <meta property="og:description" content="Enquire about SecondShift’s social automation, AI voice receptionist, or website development.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.secondshift.space/deal.html">
+  <meta property="og:image" content="https://www.secondshift.space/assets/secondshift-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.secondshift.space/deal.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css?v=buyer-path">
+  <link rel="stylesheet" href="/site.css?v=client-experience">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,11 +37,11 @@
       <div class="site-panel">
       <form id="dealForm" class="site-form">
         <div class="form-fields">
-          <div class="field"><label for="fName">Your name *</label><input id="fName" required maxlength="500" autocomplete="name" placeholder="Alex Smith"></div>
+          <div class="field"><label for="fName">Your name *</label><input id="fName" required minlength="2" maxlength="500" autocomplete="name" placeholder="Alex Smith"></div>
           <div class="field"><label for="fEmail">Work email *</label><input id="fEmail" required type="email" maxlength="320" autocomplete="email" placeholder="alex@company.com"></div>
         </div>
         <div class="form-fields">
-          <div class="field"><label for="fCompany">Business name *</label><input id="fCompany" required maxlength="500" autocomplete="organization" placeholder="Sunny Auto Repair"></div>
+          <div class="field"><label for="fCompany">Business name *</label><input id="fCompany" required minlength="2" maxlength="500" autocomplete="organization" placeholder="Sunny Auto Repair"></div>
           <div class="field"><label for="fIndustry">Industry</label>
             <select id="fIndustry">
               <option value="">Select…</option>
@@ -91,8 +98,9 @@
     </div>
     <section class="site-panel" id="dealSuccess" tabindex="-1" hidden>
       <h2>Enquiry received.</h2>
-      <p>Keep this reference for your records. <strong id="dealRef"></strong></p>
-      <div class="site-actions"><a class="site-button" href="/automations.html">Explore another demo <span aria-hidden="true">↗</span></a></div>
+      <p>Rishi will review your brief and reply to <strong id="receiptEmail"></strong>.</p>
+      <p>Your enquiry reference is <strong id="dealRef"></strong>.</p>
+      <div class="site-actions"><a class="site-button" id="receiptContact" href="mailto:rishi@secondshift.space">Email Rishi about this enquiry</a><a class="site-text-link" href="/automations.html">Explore another demo <span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
   <footer class="page page-footer">
@@ -180,7 +188,9 @@
       // success
       $('dealLayout').hidden = true;
       $('dealSuccess').hidden = false;
+      $('receiptEmail').textContent = payload.email.trim();
       $('dealRef').textContent = j.id;
+      $('receiptContact').href = 'mailto:rishi@secondshift.space?subject=' + encodeURIComponent('Enquiry ' + j.id);
       $('dealSuccess').focus();
     } catch (err) {
       showErrors(['Network error — please try again.']);
