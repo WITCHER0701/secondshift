@@ -20,6 +20,44 @@ const pestControlExample = [
   'The team confirms visit times and prices during the callback.',
   'Use sample details only. Summarize the caller’s request and preferred time without confirming a booking or claiming the team was notified.',
 ].join('\n');
+const dentalButton = document.querySelector('#brief-dental');
+const dentalExample = [
+  'You are Sam, the AI receptionist for a fictional Chandigarh dental clinic. The desk is closed. You have no calendar.',
+  'Match the caller on every turn. For Punjabi or Punjabi mixed with English, reply in natural spoken Punjabi, never Hindi. Stay in Punjabi unless asked to switch. Otherwise use English or Hindi. Ask one question at a time.',
+  'Never suggest a time is possible. Keep “after” exact. For Saturday after 4 say: ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ। ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਰਿਸੈਪਸ਼ਨ ਕਰੇਗੀ। ਤੁਹਾਨੂੰ ਕਦੋਂ ਫ਼ੋਨ ਕਰੀਏ? Match language. Collect day, time, callback window and sample number ending 0100. Never request real patient data or medical history.',
+  'Read back the sample note. Only staff can check availability and confirm. Do not promise a callback, book, transfer, quote fees or claim anything was sent.',
+  'No medical advice or triage. For urgent concerns stop the demo and direct the caller to seek immediate help from local emergency services.',
+].join('\n');
+const dentalPrompts = {
+  en: 'Could I get a dental check-up on Saturday after 4 pm?',
+  hi: 'क्या शनिवार को शाम चार बजे के बाद दाँतों के चेकअप के लिए समय मिल सकता है?',
+};
+const dentalCopy = new Map();
+function dentalText(selector, text) {
+  const element = document.querySelector(selector);
+  dentalCopy.set(element, [element.textContent, text]);
+}
+dentalText('#live-title', 'After hours at a Chandigarh dental clinic');
+dentalText('.live-intro p', 'Speak Punjabi, Hindi or English. Ask for Saturday after 4 pm, then change your preferred time. Can Sam read it back correctly? Use fictional details only.');
+dentalText('.story-caption', 'Try a fictional dental appointment call in Punjabi, Hindi or English. The front desk checks availability.');
+dentalText('#business-brief-label', 'Dental clinic · sample instructions');
+dentalText('#demo-heading', 'Dental appointment walkthrough');
+dentalText('#text-demo summary span', 'Read the dental call and callback note');
+dentalText('#sample-callback h3', 'Sample note for the front desk');
+dentalText('#sample-callback p', 'Fictional example · no appointment booked');
+dentalText('#sample-callback p:last-child', 'This example stays on the page. No real patient details, bookings or messages are needed.');
+const note = ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'];
+document.querySelectorAll('#sample-callback dd').forEach((el, i) => dentalCopy.set(el, [el.textContent, note[i]]));
+const dentalDialogue = {
+  en: [dentalPrompts.en, 'Only the front desk can confirm a slot. When should they call you, and what sample number should they use?', 'Friday between 10 and 11 in the morning. Use the sample number ending 0100.', 'Check-up requested for Saturday after 4 pm. Call Friday between 10 and 11 am on the number ending 0100. The desk still needs to check availability.'],
+  hi: [dentalPrompts.hi, 'समय की पुष्टि रिसेप्शन से होगी। आपको कब और किस काल्पनिक नंबर पर कॉल करें?', 'शुक्रवार सुबह दस से ग्यारह के बीच। मान लीजिए नंबर के आखिरी चार अंक 0100 हैं।', 'चेकअप के लिए शनिवार शाम चार बजे के बाद का अनुरोध है। शुक्रवार सुबह दस से ग्यारह के बीच 0100 वाले नंबर पर कॉल करना है। समय की पुष्टि अभी बाकी है।'],
+};
+for (const [lang, lines] of Object.entries(dentalDialogue)) {
+  document.querySelectorAll('[data-demo-language="' + lang + '"] p').forEach((el, i) => {
+    const line = el.querySelector('strong').nextSibling;
+    dentalCopy.set(line, [line.textContent, ' ' + lines[i]]);
+  });
+}
 const liveAudio = document.querySelector('#live-audio');
 const liveEnd = document.querySelector('#live-end');
 const liveStatus = document.querySelector('#live-status');
@@ -59,6 +97,7 @@ function updateControls() {
   briefInput.readOnly = live;
   standardScenarios.disabled = live;
   briefExample.disabled = live;
+  dentalButton.disabled = live;
   briefClear.disabled = live;
   liveEnd.hidden = !live;
   backupStart.disabled = busy;
@@ -75,7 +114,14 @@ function updateBrief() {
   standardScenarios.hidden = Boolean(brief);
   briefScenarios.hidden = !brief;
   const scenario = selectedScenario();
-  const prompts = brief
+  const dental = brief === dentalExample || (brief && document.body.dataset.example === 'dental' && brief !== pestControlExample);
+  document.body.dataset.example = dental ? 'dental' : 'standard';
+  document.querySelector('#punjabi-example').hidden = !dental;
+  walkthroughLanguage.querySelector('[value="pa"]').hidden = !dental;
+  if (!dental && walkthroughLanguage.value === 'pa') walkthroughLanguage.value = 'en';
+  for (const [el, variants] of dentalCopy) el.textContent = variants[Number(dental)];
+  updateTranscript();
+  const prompts = dental ? dentalPrompts : brief
     ? (brief === pestControlExample ? pestControlPrompts : { en: 'Can I arrange a visit for tomorrow?', hi: 'क्या कल के लिए मुलाक़ात का समय मिल सकता है?' })
     : (scenario.value === 'after-hours' ? pestControlPrompts : { en: scenario.dataset.prompt, hi: scenario.dataset.promptHi });
   scenarioPrompt.textContent = '“' + prompts.en + '”';
@@ -83,6 +129,11 @@ function updateBrief() {
 }
 
 briefInput.addEventListener('input', updateBrief);
+dentalButton.addEventListener('click', () => {
+  briefInput.value = dentalExample;
+  updateBrief();
+  liveStart.focus();
+});
 briefExample.addEventListener('click', () => {
   briefInput.value = pestControlExample;
   updateBrief();
@@ -95,7 +146,10 @@ briefClear.addEventListener('click', () => {
 });
 standardScenarios.addEventListener('change', updateBrief);
 
-if (new URLSearchParams(window.location.search).get('example') === 'pest-control' && !briefInput.value) {
+const example = new URLSearchParams(window.location.search).get('example');
+if (example === 'dental') {
+  briefInput.value = dentalExample;
+} else if (example === 'pest-control' && !briefInput.value) {
   briefInput.value = pestControlExample;
 }
 updateBrief();
@@ -107,11 +161,22 @@ noMicLink.addEventListener('click', event => {
   document.querySelector('#demo-heading').focus({ preventScroll: true });
 });
 if (window.location.hash === '#text-demo') walkthrough.open = true;
-walkthroughLanguage.addEventListener('change', () => {
+walkthroughLanguage.addEventListener('change', updateTranscript);
+function updateTranscript() {
+  if (document.body.dataset.example === 'dental') {
+    const punjabi = ['ਦੰਦਾਂ ਦਾ ਚੈੱਕਅੱਪ', 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ', 'ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ · ਕਾਲਪਨਿਕ ਨੰਬਰ ਦੇ ਆਖ਼ਰੀ ਅੰਕ 0100', 'ਰਿਸੈਪਸ਼ਨ ਸਮਾਂ ਦੇਖ ਕੇ ਫ਼ੋਨ ’ਤੇ ਪੁਸ਼ਟੀ ਕਰੇ'];
+    const values = walkthroughLanguage.value === 'pa' ? punjabi : note;
+    document.querySelectorAll('#sample-callback dd').forEach((el, i) => {
+      el.textContent = values[i];
+      el.lang = values === punjabi ? 'pa' : 'en';
+    });
+  } else {
+    document.querySelectorAll('#sample-callback dd').forEach(el => el.removeAttribute('lang'));
+  }
   document.querySelectorAll('[data-demo-language]').forEach(transcript => {
     transcript.hidden = transcript.dataset.demoLanguage !== walkthroughLanguage.value;
   });
-});
+}
 
 function setLiveState(state, label, message) {
   consolePanel.dataset.state = state;
@@ -244,7 +309,7 @@ liveAudio.addEventListener('click', async () => {
     if (await call?.enableSound() && liveCall === call) {
       liveEnd.focus();
       liveAudio.hidden = true;
-      liveStatus.textContent = 'You’re connected. Try an English or Hindi prompt.';
+      liveStatus.textContent = 'You’re connected. Try the sample prompt above.';
     } else if (liveCall === call) {
       liveStatus.textContent = 'Couldn’t start sound. Check Speakers and sound test below.';
     }
@@ -277,14 +342,14 @@ liveStart.addEventListener('click', async () => {
         liveEnd.textContent = 'Hang up';
         setLiveState('connected', 'On the line', soundOn === null
           ? 'Waiting for Sam’s audio…'
-          : 'You’re connected. Try an English or Hindi prompt.');
+          : 'You’re connected. Try the sample prompt above.');
         if (soundOn === false) showSoundControl();
       },
       soundReady() {
         if (!current()) return;
         if (document.activeElement === liveAudio) liveEnd.focus();
         liveAudio.hidden = true;
-        liveStatus.textContent = 'You’re connected. Try an English or Hindi prompt.';
+        liveStatus.textContent = 'You’re connected. Try the sample prompt above.';
       },
       soundNeeded() {
         if (current()) showSoundControl();

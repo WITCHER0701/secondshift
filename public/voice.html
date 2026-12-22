@@ -13,7 +13,7 @@
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=business-brief" defer></script>
-  <script src="/voice-demo.js?v=buyer-path" defer></script>
+  <script src="/voice-demo.js?v=dental-2" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -98,6 +98,7 @@
         <div class="brief-heading">
           <label id="business-brief-label" for="business-brief">Try it with your business</label>
           <div class="brief-actions">
+            <button type="button" id="brief-dental">Load dental clinic example</button>
             <button type="button" id="brief-example">Load pest control example</button>
             <button type="button" id="brief-clear" hidden>Clear brief</button>
           </div>
@@ -122,6 +123,10 @@
         <div class="suggestion">
           <p class="suggestion-label">Try saying · English</p>
           <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“I found termites in my flat in Wakad. Can someone come tomorrow afternoon?”</p>
+          <div id="punjabi-example" hidden>
+            <p class="suggestion-label suggestion-translation">Punjabi · ਪੰਜਾਬੀ</p>
+            <p class="suggestion-hindi" lang="pa">“ਕੀ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਦੰਦਾਂ ਦੇ ਚੈੱਕਅੱਪ ਲਈ ਸਮਾਂ ਮਿਲ ਸਕਦਾ ਹੈ?”</p>
+          </div>
           <p class="suggestion-label suggestion-translation">Hindi</p>
           <p class="suggestion-hindi" id="scenario-hindi" lang="hi" aria-live="polite">“मेरे वाकड़ के फ्लैट में दीमक है। क्या कोई कल दोपहर निरीक्षण के लिए आ सकता है?”</p>
         </div>
@@ -202,7 +207,13 @@
           <p>Read the fictional conversation and see the request the team would receive.</p>
           <div class="walkthrough-language">
             <label for="walkthrough-language">Conversation language</label>
-            <select id="walkthrough-language"><option value="en">English</option><option value="hi">Hindi</option></select>
+            <select id="walkthrough-language"><option value="en">English</option><option value="hi">Hindi</option><option value="pa" hidden>Punjabi · ਪੰਜਾਬੀ</option></select>
+          </div>
+          <div class="conversation" data-demo-language="pa" lang="pa" hidden>
+            <p class="caller"><strong>ਕਾਲ ਕਰਨ ਵਾਲਾ</strong> ਕੀ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਦੰਦਾਂ ਦੇ ਚੈੱਕਅੱਪ ਲਈ ਸਮਾਂ ਮਿਲ ਸਕਦਾ ਹੈ?</p>
+            <p><strong>ਸੈਮ</strong> ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਰਿਸੈਪਸ਼ਨ ਤੋਂ ਹੋਵੇਗੀ। ਤੁਹਾਨੂੰ ਕਦੋਂ ਅਤੇ ਕਿਸ ਨੰਬਰ ’ਤੇ ਫ਼ੋਨ ਕਰੀਏ? ਕਿਰਪਾ ਕਰਕੇ ਕਾਲਪਨਿਕ ਨੰਬਰ ਵਰਤੋ।</p>
+            <p class="caller"><strong>ਕਾਲ ਕਰਨ ਵਾਲਾ</strong> ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ ਦਸ ਤੋਂ ਗਿਆਰਾਂ ਵਜੇ ਵਿਚਕਾਰ। ਮੰਨ ਲਓ ਨੰਬਰ ਦੇ ਆਖ਼ਰੀ ਚਾਰ ਅੰਕ 0100 ਹਨ।</p>
+            <p><strong>ਸੈਮ</strong> ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਚੈੱਕਅੱਪ ਚਾਹੁੰਦੇ ਹੋ। ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ ਦਸ ਤੋਂ ਗਿਆਰਾਂ ਵਿਚਕਾਰ 0100 ਵਾਲੇ ਨੰਬਰ ’ਤੇ ਫ਼ੋਨ ਕਰਨਾ ਹੈ। ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਅਜੇ ਬਾਕੀ ਹੈ।</p>
           </div>
           <div class="conversation" data-demo-language="en" lang="en">
             <p class="caller"><strong>Caller</strong> I found termites in my flat in Wakad. Can someone come tomorrow afternoon?</p>
