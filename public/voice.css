@@ -128,7 +128,8 @@
 }
 #preview-whatsapp:hover { background: #bde9cd; }
 #preview-recipient { margin: 3px auto 8px; font-size: 13px; color: var(--ink); }
-#preview-whatsapp:focus-visible, #clinic-handoff:focus { outline: 3px solid #166942; outline-offset: 4px; }
+#preview-whatsapp:focus-visible, #clinic-handoff:focus, #dental-conversation:focus { outline: 3px solid #166942; outline-offset: 4px; }
+#dental-conversation { border-radius: 9px; scroll-margin-top: 16px; }
 #live-start { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 140px; box-shadow: 0 5px 15px #243e3033; }
 #live-start .mic-mark { font-size: 8px; transform: translateY(1px); }
 #live-audio { margin-inline-end: 5px; }
@@ -173,6 +174,7 @@
 #clinic-handoff { margin-top: 14px; padding: 16px; border: 1px solid #b5d0ba; border-radius: 14px; background: #edf3e9; }
 #clinic-handoff h4 { margin: 0 0 6px; color: var(--accent); font-size: 17px; }
 #clinic-handoff p { color: var(--ink); }
+#clinic-handoff > p + p { margin-top: 8px; }
 .message-preview {
   margin: 12px 0;
   padding: 12px 14px;

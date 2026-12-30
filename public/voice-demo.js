@@ -7,6 +7,7 @@ const callbackNote = document.querySelector('#sample-callback');
 const callbackPanel = callbackNote.parentElement;
 const walkthroughNote = document.querySelector('#walkthrough-note');
 const clinicWalkthrough = document.querySelector('#clinic-walkthrough');
+const dentalConversation = document.querySelector('#dental-conversation');
 const previewWhatsApp = document.querySelector('#preview-whatsapp');
 const previewRecipient = document.querySelector('#preview-recipient');
 const printNote = document.querySelector('#print-note');
@@ -59,17 +60,33 @@ dentalText('#walkthrough-language [value="en"]', 'Could I get a dental check-up?
 dentalText('#walkthrough-language [value="hi"]', 'क्या चेकअप के लिए समय मिल सकता है?');
 dentalText('#brief-help', 'Edit the fictional clinic’s instructions or clear the brief to try another example.');
 dentalText('#demo-heading', 'Dental appointment walkthrough');
-dentalText('#no-mic-demo', 'For clinics · Dental call and WhatsApp preview');
-dentalText('#walkthrough-intro', 'No microphone needed. Change the preferred time to update the WhatsApp preview, conversation and note.');
-dentalText('#text-demo summary span', 'Dental call and WhatsApp preview');
+dentalText('#no-mic-demo', 'For clinics · Read the dental call');
+dentalText('#walkthrough-intro', 'The written example uses fictional details and sends no audio or messages. Change the preferred time to update the conversation, note and WhatsApp preview.');
+dentalText('#text-demo summary span', 'Read the dental call');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
 dentalText('#sample-callback > p:last-of-type', 'This demo keeps the note on this page. Nothing is sent to a clinic.');
 const handoffFields = handoff.querySelectorAll('h4, p, #message-recipient, strong');
 const handoffCopy = {
   en: Array.from(handoffFields, field => field.textContent),
-  hi: ['WhatsApp का उदाहरण · कोई संदेश नहीं भेजा गया', 'WhatsApp से जोड़ने पर सैम कॉल का नोट क्लिनिक की रिसेप्शन टीम के WhatsApp नंबर पर भेज सकता है।', 'प्राप्तकर्ता: क्लिनिक की रिसेप्शन टीम', 'सैम · वापस कॉल करने का अनुरोध', '', 'रिसेप्शनिस्ट कैलेंडर देखता है और मरीज़ के बताए समय पर फ़ोन करके उपलब्ध समय की पुष्टि करता है।'],
-  pa: ['WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ', 'WhatsApp ਨਾਲ ਜੋੜਨ ’ਤੇ ਸੈਮ ਕਾਲ ਦਾ ਨੋਟ ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ ਦੇ WhatsApp ਨੰਬਰ ’ਤੇ ਭੇਜ ਸਕਦਾ ਹੈ।', 'ਪ੍ਰਾਪਤਕਰਤਾ: ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ', 'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ', '', 'ਰਿਸੈਪਸ਼ਨਿਸਟ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ ਅਤੇ ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਕੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ।'],
+  hi: [
+    'WhatsApp का उदाहरण · कोई संदेश नहीं भेजा गया',
+    'इस उदाहरण में अनुरोध, पसंदीदा समय, वापस कॉल करने का समय और फ़ोन नंबर के आखिरी अंक काल्पनिक हैं। ये इसी पेज पर रहते हैं। WhatsApp या क्लिनिक को कुछ नहीं भेजा जाता।',
+    'क्लिनिक को WhatsApp से जोड़ने पर सैम यह नोट रिसेप्शन टीम के WhatsApp नंबर पर भेज सकता है।',
+    'प्राप्तकर्ता: क्लिनिक की रिसेप्शन टीम',
+    'सैम · वापस कॉल करने का अनुरोध',
+    '',
+    'नोट मिलने पर रिसेप्शनिस्ट कैलेंडर देखता है, मरीज़ के बताए समय पर फ़ोन करता है और उपलब्ध समय की पुष्टि करके क्लिनिक के अपॉइंटमेंट रिकॉर्ड को अपडेट करता है।',
+  ],
+  pa: [
+    'WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ',
+    'ਇਸ ਉਦਾਹਰਨ ਵਿੱਚ ਬੇਨਤੀ, ਪਸੰਦੀਦਾ ਸਮਾਂ, ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦਾ ਸਮਾਂ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਦੇ ਆਖ਼ਰੀ ਅੰਕ ਕਾਲਪਨਿਕ ਹਨ। ਇਹ ਇਸੇ ਪੰਨੇ ’ਤੇ ਰਹਿੰਦੇ ਹਨ। WhatsApp ਜਾਂ ਕਲੀਨਿਕ ਨੂੰ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।',
+    'ਕਲੀਨਿਕ ਨੂੰ WhatsApp ਨਾਲ ਜੋੜਨ ’ਤੇ ਸੈਮ ਇਹ ਨੋਟ ਰਿਸੈਪਸ਼ਨ ਟੀਮ ਦੇ WhatsApp ਨੰਬਰ ’ਤੇ ਭੇਜ ਸਕਦਾ ਹੈ।',
+    'ਪ੍ਰਾਪਤਕਰਤਾ: ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ',
+    'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ',
+    '',
+    'ਨੋਟ ਮਿਲਣ ’ਤੇ ਰਿਸੈਪਸ਼ਨਿਸਟ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ, ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਦਾ ਹੈ ਅਤੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਕੇ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰਦਾ ਹੈ।',
+  ],
 };
 const dentalNotes = {
   en: ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'],
@@ -204,19 +221,34 @@ if (example === 'dental') {
 }
 updateBrief();
 
+function focusWalkthrough(target) {
+  walkthrough.open = true;
+  positionNote();
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'center' });
+}
+
 noMicLink.addEventListener('click', event => {
   event.preventDefault();
+  if (document.body.dataset.example === 'dental') {
+    focusWalkthrough(dentalConversation);
+    return;
+  }
   walkthrough.open = true;
   walkthrough.scrollIntoView({ block: 'start' });
   document.querySelector('#demo-heading').focus({ preventScroll: true });
 });
 previewWhatsApp.addEventListener('click', () => {
   if (document.body.dataset.example !== 'dental') loadDentalExample();
-  walkthrough.open = true;
-  positionNote();
-  handoff.focus({ preventScroll: true });
-  handoff.scrollIntoView({ block: 'center' });
+  focusWalkthrough(handoff);
 });
+function openDentalConversation() {
+  if (window.location.hash !== '#dental-conversation') return;
+  if (document.body.dataset.example !== 'dental') loadDentalExample();
+  focusWalkthrough(dentalConversation);
+}
+window.addEventListener('hashchange', openDentalConversation);
+openDentalConversation();
 if (window.location.hash === '#text-demo') walkthrough.open = true;
 walkthroughLanguage.addEventListener('change', updateTranscript);
 switchPrompt.addEventListener('click', () => {
