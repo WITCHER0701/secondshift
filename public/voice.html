@@ -15,12 +15,12 @@
   <link rel="canonical" href="https://www.secondshift.space/voice.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=buyer-path">
-  <link rel="stylesheet" href="/voice.css?v=whatsapp-preview">
+  <link rel="stylesheet" href="/voice.css?v=clinic-routes">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=business-brief" defer></script>
-  <script src="/voice-demo.js?v=whatsapp-preview" defer></script>
+  <script src="/voice-demo.js?v=clinic-routes" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -103,9 +103,12 @@
       </header>
       <section class="business-brief" aria-labelledby="business-brief-label">
         <div class="brief-heading">
-          <label id="business-brief-label" for="business-brief">Try it with your business</label>
+          <div class="brief-title">
+            <label id="business-brief-label" for="business-brief">Try it with your business</label>
+            <span>Multilingual</span>
+          </div>
           <div class="brief-actions">
-            <button type="button" id="brief-dental">Load dental clinic example <span>Multilingual</span></button>
+            <button type="button" id="brief-dental">Load dental clinic example</button>
             <button type="button" id="brief-example">Load pest control example</button>
             <button type="button" id="brief-clear" hidden>Clear brief</button>
           </div>
@@ -137,9 +140,9 @@
           <button id="live-start" type="button" class="primary" aria-describedby="live-demo-notice"><span class="mic-mark" aria-hidden="true"></span>Call Sam</button>
           <button id="live-audio" type="button" class="primary" hidden>Enable sound</button>
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
-          <a class="site-button" id="clinic-walkthrough" href="/voice.html?example=dental#text-demo" aria-describedby="read-notice">Read the dental call · No microphone</a>
-          <a class="site-button" href="#text-demo" id="no-mic-demo" aria-describedby="read-notice">Read this example</a>
-          <p id="read-notice">Reading the walkthrough sends no audio.</p>
+          <a class="site-button" id="clinic-walkthrough" href="/voice.html?example=dental#text-demo" aria-describedby="read-notice">For clinics · Dental call and WhatsApp preview</a>
+          <a class="site-button" href="#text-demo" id="no-mic-demo" aria-describedby="read-notice">For other businesses · Pest control example</a>
+          <p id="read-notice">No microphone needed. Reading the walkthrough sends no audio.</p>
           <p id="live-status" role="status"></p>
           <p id="live-demo-notice">Your browser sends live microphone audio and the sample brief to Dograh so Sam can respond. For calls from India, Google may use demo audio to improve its products. Adults only. Use fictional details, never patient information.</p>
         </div>
@@ -198,17 +201,17 @@
             <dt>Next action</dt><dd>Team calls back to confirm availability and pricing</dd>
           </dl>
           <p>Sam can answer FAQs or capture a callback. Live transfers and confirmed bookings depend on the systems agreed and tested for your project.</p>
-          <div id="clinic-handoff" hidden>
-            <h4>WhatsApp preview · Nothing sent</h4>
-            <p>With a WhatsApp connection, Sam could route this message to the staff number your clinic chooses.</p>
-            <div class="message-preview" aria-live="polite">
-              <strong>Sam · Callback request</strong>
-              <p id="message-body"></p>
-            </div>
-            <p>The receptionist checks the calendar and calls back during the requested window to confirm an available time.</p>
-          </div>
           <button id="print-note" type="button" hidden>Print sample note</button>
         </section>
+        <div id="clinic-handoff" hidden>
+          <h4>WhatsApp preview · Nothing sent</h4>
+          <p>With a WhatsApp connection, Sam could route this message to the staff number your clinic chooses.</p>
+          <div class="message-preview" aria-live="polite">
+            <strong>Sam · Callback request</strong>
+            <p id="message-body"></p>
+          </div>
+          <p>The receptionist checks the calendar and calls back during the requested window to confirm an available time.</p>
+        </div>
       </section>
     </div>
     </section>
@@ -232,6 +235,7 @@
               <option value="6">Saturday after 6 pm</option>
             </select>
           </div>
+          <div id="walkthrough-note"></div>
           <div class="conversation" data-demo-language="pa" lang="pa" hidden>
             <p class="caller"><strong>ਕਾਲ ਕਰਨ ਵਾਲਾ</strong> ਕੀ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਦੰਦਾਂ ਦੇ ਚੈੱਕਅੱਪ ਲਈ ਸਮਾਂ ਮਿਲ ਸਕਦਾ ਹੈ?</p>
             <p><strong>ਸੈਮ</strong> ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਰਿਸੈਪਸ਼ਨ ਤੋਂ ਹੋਵੇਗੀ। ਤੁਹਾਨੂੰ ਕਦੋਂ ਅਤੇ ਕਿਸ ਨੰਬਰ ’ਤੇ ਫ਼ੋਨ ਕਰੀਏ? ਕਿਰਪਾ ਕਰਕੇ ਕਾਲਪਨਿਕ ਨੰਬਰ ਵਰਤੋ।</p>
@@ -251,7 +255,6 @@
             <p><strong>सैम</strong> मैंने आपके फ्लैट में दीमक के निरीक्षण का अनुरोध और कल दोपहर की पसंद दर्ज कर ली है। टीम उपलब्ध समय और कीमत बताने के लिए आपको वापस कॉल करेगी।</p>
           </div>
           <a class="site-text-link walkthrough-result" href="#sample-callback">See the sample callback request <span aria-hidden="true">↑</span></a>
-          <div id="walkthrough-note"></div>
         </section>
       </details>
       <details class="extra" id="backup-line">

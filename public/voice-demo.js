@@ -55,11 +55,11 @@ dentalText('.live-intro p', 'Try a multilingual call. Ask for Saturday after 4 p
 dentalText('.story-caption', 'Try a multilingual dental appointment call. The front desk checks availability.');
 dentalText('#walkthrough-language [value="en"]', 'Could I get a dental check-up?');
 dentalText('#walkthrough-language [value="hi"]', 'क्या चेकअप के लिए समय मिल सकता है?');
-dentalText('#business-brief-label', 'Dental clinic · sample instructions');
+dentalText('#brief-help', 'Edit the fictional clinic’s instructions or clear the brief to try another example.');
 dentalText('#demo-heading', 'Dental appointment walkthrough');
-dentalText('#no-mic-demo', 'Read the dental call · No microphone');
-dentalText('#walkthrough-intro', 'No microphone needed. Change the preferred time to see how Sam updates the note. Your front desk checks availability and confirms the appointment.');
-dentalText('#text-demo summary span', 'Read the dental call and callback note');
+dentalText('#no-mic-demo', 'For clinics · Dental call and WhatsApp preview');
+dentalText('#walkthrough-intro', 'No microphone needed. Change the preferred time to update the WhatsApp preview, conversation and note.');
+dentalText('#text-demo summary span', 'Dental call and WhatsApp preview');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
 dentalText('#sample-callback > p:last-of-type', 'This demo keeps the note on this page. Nothing is sent to a clinic.');
@@ -216,7 +216,7 @@ walkthrough.addEventListener('toggle', positionNote);
 function positionNote() {
   const inline = document.body.dataset.example === 'dental' && walkthrough.open;
   const container = inline ? walkthroughNote : callbackPanel;
-  if (callbackNote.parentElement !== container) container.append(callbackNote);
+  if (callbackNote.parentElement !== container) container.append(handoff, callbackNote);
   document.querySelector('.walkthrough-result').hidden = inline;
 }
 
