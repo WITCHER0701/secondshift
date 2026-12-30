@@ -32,6 +32,7 @@
   font-weight: 650;
 }
 .business-brief p { color: var(--muted); font-size: 13px; }
+#brief-dental span { display: block; font-size: 12px; color: var(--muted); }
 .business-brief textarea {
   width: 100%;
   min-height: 110px;
@@ -90,6 +91,7 @@
 
 .call-actions { text-align: center; }
 .call-actions #no-mic-demo { min-height: 46px; margin: 4px 2px; border-radius: 30px; white-space: normal; }
+#clinic-walkthrough { display: block; padding: 9px 0; font-size: 14px; }
 .voice-console[data-state="error"] #no-mic-demo { background: var(--accent); border-color: var(--accent); color: white; }
 .primary, .end-call, .voice-card button {
   border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px;
@@ -104,7 +106,7 @@
 .end-call { background: #f8e7eb; border-color: #e9c6d1; color: #73374b; }
 .end-call:hover { background: #f3d9e1; }
 #live-status { color: var(--muted); min-height: 19px; font-size: 12px; margin: 11px auto 8px; max-width: 33ch; }
-#live-demo-notice { color: var(--muted); font-size: 11px; margin: 0 auto 10px; max-width: 49ch; }
+#live-demo-notice { color: var(--muted); font-size: 13px; margin: 0 auto 10px; max-width: 49ch; }
 .voice-output { width: min(345px, 100%); margin: 0 auto; color: var(--accent); font-size: 12px; }
 .voice-output summary { width: fit-content; margin-inline: auto; cursor: pointer; }
 .voice-output-fields { display: grid; gap: 7px; padding: 11px 0 0; }
@@ -139,6 +141,11 @@
 .callback-example dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 5px 10px; margin: 12px 0; font-size: 13px; }
 .callback-example dt { font-weight: 690; }
 .callback-example dd { margin: 0; }
+#print-note { margin-top: 12px; font-size: 14px; }
+#walkthrough-note .callback-example { max-width: 68ch; margin-inline: auto; }
+.clinic-next { margin: 24px 0; max-width: 75ch; }
+.clinic-next h2 { font-size: 21px; }
+.clinic-next p { margin-top: 8px; font-size: 15px; color: var(--muted); }
 
 .voice-options-panel { display: grid; gap: 8px; margin-top: 20px; }
 .extra { background: white; border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: 16px; }
@@ -162,4 +169,28 @@
   .voice-grid { grid-template-columns: 1fr; gap: 13px; }
   .voice-console, .scenario-panel { padding: 14px; border-radius: 19px; }
   .call-art { margin-block: 5px 2px; }
+  .walkthrough-language { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .walkthrough-language select { width: 100%; min-height: 44px; }
+  .call-actions #no-mic-demo { max-width: 100%; }
+}
+
+@media print {
+  body[data-example="dental"] { background: white; color: black; }
+  body[data-example="dental"] *:not(:has(#sample-callback), #sample-callback, #sample-callback *) { display: none !important; }
+  body[data-example="dental"] *:has(#sample-callback) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body[data-example="dental"] #sample-callback * { color: black; }
+  body[data-example="dental"] #sample-callback {
+    margin: 0;
+    max-width: none;
+    border: 0;
+    padding: 0;
+  }
+  body[data-example="dental"] #print-note { display: none; }
 }

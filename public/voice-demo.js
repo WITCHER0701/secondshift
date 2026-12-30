@@ -2,6 +2,13 @@ const liveStart = document.querySelector('#live-start');
 const noMicLink = document.querySelector('#no-mic-demo');
 const walkthrough = document.querySelector('#text-demo');
 const walkthroughLanguage = document.querySelector('#walkthrough-language');
+const preferredTime = document.querySelector('#preferred-time');
+const callbackNote = document.querySelector('#sample-callback');
+const callbackPanel = callbackNote.parentElement;
+const walkthroughNote = document.querySelector('#walkthrough-note');
+const clinicWalkthrough = document.querySelector('#clinic-walkthrough');
+const printNote = document.querySelector('#print-note');
+const dentalControls = document.querySelectorAll('.clinic-next, #print-note, #preferred-time, label[for="preferred-time"]');
 const briefInput = document.querySelector('#business-brief');
 const briefExample = document.querySelector('#brief-example');
 const briefClear = document.querySelector('#brief-clear');
@@ -42,13 +49,26 @@ dentalText('.live-intro p', 'Speak Punjabi, Hindi or English. Ask for Saturday a
 dentalText('.story-caption', 'Try a fictional dental appointment call in Punjabi, Hindi or English. The front desk checks availability.');
 dentalText('#business-brief-label', 'Dental clinic · sample instructions');
 dentalText('#demo-heading', 'Dental appointment walkthrough');
+dentalText('#no-mic-demo', 'Read the dental call and callback note');
+dentalText('#walkthrough-intro', 'No microphone needed. Change the preferred time to see how Sam updates the note. Your front desk checks availability and confirms the appointment.');
 dentalText('#text-demo summary span', 'Read the dental call and callback note');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
-dentalText('#sample-callback p:last-child', 'This example stays on the page. No real patient details, bookings or messages are needed.');
-const note = ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'];
-document.querySelectorAll('#sample-callback dd').forEach((el, i) => dentalCopy.set(el, [el.textContent, note[i]]));
+dentalText('#sample-callback p:last-of-type', 'This sample stays on the page. Sam records a preference. Your front desk checks availability and confirms the appointment.');
+const dentalNotes = {
+  en: ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'],
+  hi: ['दाँतों का चेकअप', 'शनिवार शाम चार बजे के बाद', 'शुक्रवार सुबह 10–11 बजे · काल्पनिक नंबर के आखिरी अंक 0100', 'रिसेप्शन उपलब्धता जाँचकर फ़ोन पर समय की पुष्टि करेगा'],
+  pa: ['ਦੰਦਾਂ ਦਾ ਚੈੱਕਅੱਪ', 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ', 'ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ · ਕਾਲਪਨਿਕ ਨੰਬਰ ਦੇ ਆਖ਼ਰੀ ਅੰਕ 0100', 'ਰਿਸੈਪਸ਼ਨ ਸਮਾਂ ਦੇਖ ਕੇ ਫ਼ੋਨ ’ਤੇ ਪੁਸ਼ਟੀ ਕਰੇ'],
+};
+const laterTimes = {
+  en: 'Saturday after 6 pm',
+  hi: 'शनिवार शाम छह बजे के बाद',
+  pa: 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ',
+};
+const noteFields = callbackNote.querySelectorAll('dd');
+const standardNote = Array.from(noteFields, field => field.textContent);
 const dentalDialogue = {
+  pa: Array.from(document.querySelectorAll('[data-demo-language="pa"] p'), line => line.querySelector('strong').nextSibling.textContent.trim()),
   en: [dentalPrompts.en, 'Only the front desk can confirm a slot. When should they call you, and what sample number should they use?', 'Friday between 10 and 11 in the morning. Use the sample number ending 0100.', 'Check-up requested for Saturday after 4 pm. Call Friday between 10 and 11 am on the number ending 0100. The desk still needs to check availability.'],
   hi: [dentalPrompts.hi, 'समय की पुष्टि रिसेप्शन से होगी। आपको कब और किस काल्पनिक नंबर पर कॉल करें?', 'शुक्रवार सुबह दस से ग्यारह के बीच। मान लीजिए नंबर के आखिरी चार अंक 0100 हैं।', 'चेकअप के लिए शनिवार शाम चार बजे के बाद का अनुरोध है। शुक्रवार सुबह दस से ग्यारह के बीच 0100 वाले नंबर पर कॉल करना है। समय की पुष्टि अभी बाकी है।'],
 };
@@ -116,6 +136,9 @@ function updateBrief() {
   const scenario = selectedScenario();
   const dental = brief === dentalExample || (brief && document.body.dataset.example === 'dental' && brief !== pestControlExample);
   document.body.dataset.example = dental ? 'dental' : 'standard';
+  clinicWalkthrough.hidden = dental || Boolean(brief);
+  dentalControls.forEach(control => { control.hidden = !dental; });
+  if (!dental) preferredTime.value = '4';
   document.querySelector('#punjabi-example').hidden = !dental;
   walkthroughLanguage.querySelector('[value="pa"]').hidden = !dental;
   if (!dental && walkthroughLanguage.value === 'pa') walkthroughLanguage.value = 'en';
@@ -162,20 +185,38 @@ noMicLink.addEventListener('click', event => {
 });
 if (window.location.hash === '#text-demo') walkthrough.open = true;
 walkthroughLanguage.addEventListener('change', updateTranscript);
+preferredTime.addEventListener('change', updateTranscript);
+printNote.addEventListener('click', () => window.print());
+walkthrough.addEventListener('toggle', positionNote);
+
+function positionNote() {
+  const inline = document.body.dataset.example === 'dental' && walkthrough.open;
+  const container = inline ? walkthroughNote : callbackPanel;
+  if (callbackNote.parentElement !== container) container.append(callbackNote);
+  document.querySelector('.walkthrough-result').hidden = inline;
+}
+
 function updateTranscript() {
-  if (document.body.dataset.example === 'dental') {
-    const punjabi = ['ਦੰਦਾਂ ਦਾ ਚੈੱਕਅੱਪ', 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ', 'ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ · ਕਾਲਪਨਿਕ ਨੰਬਰ ਦੇ ਆਖ਼ਰੀ ਅੰਕ 0100', 'ਰਿਸੈਪਸ਼ਨ ਸਮਾਂ ਦੇਖ ਕੇ ਫ਼ੋਨ ’ਤੇ ਪੁਸ਼ਟੀ ਕਰੇ'];
-    const values = walkthroughLanguage.value === 'pa' ? punjabi : note;
-    document.querySelectorAll('#sample-callback dd').forEach((el, i) => {
-      el.textContent = values[i];
-      el.lang = values === punjabi ? 'pa' : 'en';
-    });
-  } else {
-    document.querySelectorAll('#sample-callback dd').forEach(el => el.removeAttribute('lang'));
-  }
-  document.querySelectorAll('[data-demo-language]').forEach(transcript => {
-    transcript.hidden = transcript.dataset.demoLanguage !== walkthroughLanguage.value;
+  const dental = document.body.dataset.example === 'dental';
+  const language = walkthroughLanguage.value;
+  const values = dental ? dentalNotes[language] : standardNote;
+  const later = dental && preferredTime.value === '6';
+  const changeTime = text => later ? text.replace(dentalNotes[language][1], laterTimes[language]) : text;
+  noteFields.forEach((field, i) => {
+    field.textContent = changeTime(values[i]);
+    if (dental) field.lang = language;
+    else field.removeAttribute('lang');
   });
+  document.querySelectorAll('[data-demo-language]').forEach(transcript => {
+    transcript.hidden = transcript.dataset.demoLanguage !== language;
+    if (dental && !transcript.hidden) {
+      transcript.querySelectorAll('p').forEach(line => {
+        const text = line.querySelector('strong').nextSibling;
+        text.textContent = changeTime(dentalCopy.get(text)[1]);
+      });
+    }
+  });
+  positionNote();
 }
 
 function setLiveState(state, label, message) {
@@ -193,7 +234,7 @@ function liveFinished(message, state = 'idle') {
   liveAudio.hidden = true;
   const failed = state === 'error';
   setLiveState(state, failed ? 'Call unavailable' : 'Ready to try',
-    failed ? message + ' Select Try without a microphone to continue.' : message);
+    failed ? message + ' Select “' + noMicLink.textContent + '” to continue.' : message);
   const restoreFocus = [liveEnd, liveAudio].includes(document.activeElement);
   updateControls();
   if (restoreFocus) (failed ? noMicLink : liveStart).focus();
