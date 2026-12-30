@@ -103,7 +103,7 @@
   font-weight: 700;
 }
 .call-actions .site-button:hover { background: #e6eee3; }
-#clinic-walkthrough:not([hidden]) + #no-mic-demo {
+#clinic-walkthrough:not([hidden]) ~ #no-mic-demo {
   display: block;
   min-height: 36px;
   padding: 7px 0;
@@ -121,6 +121,13 @@
 .primary, .voice-card .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 660; }
 .primary:hover, .voice-card .primary:hover { background: var(--accent-hover); }
 .call-actions button { min-height: 46px; padding: 10px 19px; border-radius: 30px; font-size: 14px; }
+#preview-whatsapp {
+  min-height: 48px; padding: 10px 16px; margin: 4px 2px;
+  border: 1px solid #166942; border-radius: 24px;
+  background: #d6f2dd; color: #134f34; font-weight: 700;
+}
+#preview-whatsapp:hover { background: #bde9cd; }
+#preview-whatsapp:focus-visible, #clinic-handoff:focus { outline: 3px solid #166942; outline-offset: 4px; }
 #live-start { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 140px; box-shadow: 0 5px 15px #243e3033; }
 #live-start .mic-mark { font-size: 8px; transform: translateY(1px); }
 #live-audio { margin-inline-end: 5px; }
@@ -218,7 +225,7 @@
   .call-art { margin-block: 5px 2px; }
   .walkthrough-language { display: grid; grid-template-columns: minmax(0, 1fr); }
   .walkthrough-language select { width: 100%; min-height: 44px; }
-  .call-actions .site-button, #live-start { width: 100%; margin-inline: 0; }
+  .call-actions .site-button, #live-start, #preview-whatsapp { width: 100%; margin-inline: 0; }
   .brief-title { gap: 6px; }
   .brief-title label { font-size: clamp(15px, 4.4vw, 18px); }
 }

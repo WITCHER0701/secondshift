@@ -7,6 +7,7 @@ const callbackNote = document.querySelector('#sample-callback');
 const callbackPanel = callbackNote.parentElement;
 const walkthroughNote = document.querySelector('#walkthrough-note');
 const clinicWalkthrough = document.querySelector('#clinic-walkthrough');
+const previewWhatsApp = document.querySelector('#preview-whatsapp');
 const printNote = document.querySelector('#print-note');
 const handoff = document.querySelector('#clinic-handoff');
 const dentalControls = document.querySelectorAll('.clinic-next, #clinic-handoff, #print-note, #preferred-time, label[for="preferred-time"]');
@@ -127,6 +128,7 @@ async function request(url) {
 function updateControls() {
   const busy = live || Boolean(backupAttempt);
   liveStart.disabled = busy;
+  previewWhatsApp.disabled = busy;
   liveStart.hidden = live;
   briefInput.readOnly = live;
   standardScenarios.disabled = live;
@@ -150,6 +152,7 @@ function updateBrief() {
   const dental = brief === dentalExample || (brief && document.body.dataset.example === 'dental' && brief !== pestControlExample);
   document.body.dataset.example = dental ? 'dental' : 'standard';
   clinicWalkthrough.hidden = dental || Boolean(brief);
+  previewWhatsApp.hidden = !dental && Boolean(brief) && brief !== pestControlExample;
   dentalControls.forEach(control => { control.hidden = !dental; });
   if (!dental) preferredTime.value = '4';
   walkthroughLanguage.querySelector('[value="pa"]').hidden = !dental;
@@ -170,9 +173,13 @@ function updatePrompt() {
 }
 
 briefInput.addEventListener('input', updateBrief);
-dentalButton.addEventListener('click', () => {
+function loadDentalExample() {
   briefInput.value = dentalExample;
   updateBrief();
+}
+
+dentalButton.addEventListener('click', () => {
+  loadDentalExample();
   liveStart.focus();
 });
 briefExample.addEventListener('click', () => {
@@ -200,6 +207,13 @@ noMicLink.addEventListener('click', event => {
   walkthrough.open = true;
   walkthrough.scrollIntoView({ block: 'start' });
   document.querySelector('#demo-heading').focus({ preventScroll: true });
+});
+previewWhatsApp.addEventListener('click', () => {
+  if (document.body.dataset.example !== 'dental') loadDentalExample();
+  walkthrough.open = true;
+  positionNote();
+  handoff.focus({ preventScroll: true });
+  handoff.scrollIntoView({ block: 'center' });
 });
 if (window.location.hash === '#text-demo') walkthrough.open = true;
 walkthroughLanguage.addEventListener('change', updateTranscript);
