@@ -90,8 +90,28 @@
 .signal i:nth-child(3) { height: 40px; }
 
 .call-actions { text-align: center; }
-.call-actions #no-mic-demo { min-height: 46px; margin: 4px 2px; border-radius: 30px; white-space: normal; }
-#clinic-walkthrough { display: block; padding: 9px 0; font-size: 14px; }
+.call-actions .site-button {
+  min-height: 48px;
+  padding: 10px 16px;
+  margin: 4px 2px;
+  border-radius: 24px;
+  white-space: normal;
+  color: var(--accent);
+  border-color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.call-actions .site-button:hover { background: #e6eee3; }
+#clinic-walkthrough:not([hidden]) + #no-mic-demo {
+  display: block;
+  min-height: 36px;
+  padding: 7px 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+#read-notice { margin: 5px 0 10px; color: var(--accent); font-size: 14px; font-weight: 650; }
 .voice-console[data-state="error"] #no-mic-demo { background: var(--accent); border-color: var(--accent); color: white; }
 .primary, .end-call, .voice-card button {
   border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px;
@@ -105,7 +125,8 @@
 #live-audio { margin-inline-end: 5px; }
 .end-call { background: #f8e7eb; border-color: #e9c6d1; color: #73374b; }
 .end-call:hover { background: #f3d9e1; }
-#live-status { color: var(--muted); min-height: 19px; font-size: 12px; margin: 11px auto 8px; max-width: 33ch; }
+#live-status { color: var(--muted); font-size: 12px; margin: 11px auto 8px; max-width: 33ch; }
+#live-status:empty { display: none; }
 #live-demo-notice { color: var(--muted); font-size: 13px; margin: 0 auto 10px; max-width: 49ch; }
 .voice-output { width: min(345px, 100%); margin: 0 auto; color: var(--accent); font-size: 12px; }
 .voice-output summary { width: fit-content; margin-inline: auto; cursor: pointer; }
@@ -132,8 +153,7 @@
 .suggestion { text-align: center; margin: 0 auto 18px; }
 .suggestion-label { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
 .suggestion-text { max-width: 25ch; margin: 5px auto 0; font-size: clamp(17px, 2.3vw, 26px); line-height: 1.2; font-weight: 610; letter-spacing: -.034em; text-wrap: balance; }
-.suggestion-translation { margin: 8px 0 2px; }
-.suggestion-hindi { max-width: 38ch; margin: 0 auto; color: var(--muted); font-size: 14px; }
+#switch-prompt { margin-top: 8px; padding: 6px 10px; border: 0; background: none; color: var(--accent); text-decoration: underline; font-size: 13px; }
 
 .callback-example { border-top: 1px solid var(--line); margin-top: 19px; padding-top: 15px; scroll-margin-top: 16px; }
 .callback-example h3 { margin: 0 0 4px; font-size: 17px; }
@@ -144,6 +164,17 @@
 #clinic-handoff { margin-top: 14px; padding: 12px; border-radius: 10px; background: #edf3e9; }
 #clinic-handoff h4 { margin: 0 0 4px; font-size: 14px; }
 #clinic-handoff p { color: var(--ink); }
+.message-preview {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid #c4d9c8;
+  border-radius: 3px 14px 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.message-preview strong { color: var(--accent); }
+#message-body { margin-top: 5px; white-space: pre-line; line-height: 1.65; }
 #print-note { margin-top: 12px; font-size: 14px; }
 #walkthrough-note .callback-example { max-width: 68ch; margin-inline: auto; }
 .clinic-next { margin: 24px 0; max-width: 75ch; }
@@ -174,7 +205,7 @@
   .call-art { margin-block: 5px 2px; }
   .walkthrough-language { display: grid; grid-template-columns: minmax(0, 1fr); }
   .walkthrough-language select { width: 100%; min-height: 44px; }
-  .call-actions #no-mic-demo { max-width: 100%; }
+  .call-actions .site-button, #live-start { width: 100%; margin-inline: 0; }
 }
 
 @media print {

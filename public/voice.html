@@ -15,12 +15,12 @@
   <link rel="canonical" href="https://www.secondshift.space/voice.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=buyer-path">
-  <link rel="stylesheet" href="/voice.css?v=clinic-handoff">
+  <link rel="stylesheet" href="/voice.css?v=whatsapp-preview">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=business-brief" defer></script>
-  <script src="/voice-demo.js?v=clinic-handoff" defer></script>
+  <script src="/voice-demo.js?v=whatsapp-preview" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -99,13 +99,13 @@
     <section class="live-demo" id="live-demo" aria-labelledby="live-title" tabindex="-1">
       <header class="live-intro">
         <h2 id="live-title">Try an after-hours enquiry</h2>
-        <p>Call Sam with an English or Hindi prompt, or walk through the same example without a microphone.</p>
+        <p>Try a multilingual call with Sam or read the example without a microphone.</p>
       </header>
       <section class="business-brief" aria-labelledby="business-brief-label">
         <div class="brief-heading">
           <label id="business-brief-label" for="business-brief">Try it with your business</label>
           <div class="brief-actions">
-            <button type="button" id="brief-dental">Load dental clinic example <span>Hindi · ਪੰਜਾਬੀ · English</span></button>
+            <button type="button" id="brief-dental">Load dental clinic example <span>Multilingual</span></button>
             <button type="button" id="brief-example">Load pest control example</button>
             <button type="button" id="brief-clear" hidden>Clear brief</button>
           </div>
@@ -128,23 +128,19 @@
         </div>
 
         <div class="suggestion">
-          <p class="suggestion-label">Try saying · English</p>
+          <p class="suggestion-label">Try saying · Multilingual</p>
           <p class="suggestion-text" id="scenario-prompt" aria-live="polite">“I found termites in my flat in Wakad. Can someone come tomorrow afternoon?”</p>
-          <div id="punjabi-example" hidden>
-            <p class="suggestion-label suggestion-translation">Punjabi · ਪੰਜਾਬੀ</p>
-            <p class="suggestion-hindi" lang="pa">“ਕੀ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਦੰਦਾਂ ਦੇ ਚੈੱਕਅੱਪ ਲਈ ਸਮਾਂ ਮਿਲ ਸਕਦਾ ਹੈ?”</p>
-          </div>
-          <p class="suggestion-label suggestion-translation">Hindi</p>
-          <p class="suggestion-hindi" id="scenario-hindi" lang="hi" aria-live="polite">“मेरे वाकड़ के फ्लैट में दीमक है। क्या कोई कल दोपहर निरीक्षण के लिए आ सकता है?”</p>
+          <button type="button" id="switch-prompt">Show another version</button>
         </div>
 
         <div class="call-actions">
           <button id="live-start" type="button" class="primary" aria-describedby="live-demo-notice"><span class="mic-mark" aria-hidden="true"></span>Call Sam</button>
           <button id="live-audio" type="button" class="primary" hidden>Enable sound</button>
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
-          <a class="site-button" href="#text-demo" id="no-mic-demo">Try without a microphone</a>
-          <a class="site-text-link" id="clinic-walkthrough" href="/voice.html?example=dental#text-demo">Read the dental call and callback note</a>
-          <p id="live-status" role="status">The written walkthrough uses no microphone and sends no audio.</p>
+          <a class="site-button" id="clinic-walkthrough" href="/voice.html?example=dental#text-demo" aria-describedby="read-notice">Read the dental call · No microphone</a>
+          <a class="site-button" href="#text-demo" id="no-mic-demo" aria-describedby="read-notice">Read this example</a>
+          <p id="read-notice">Reading the walkthrough sends no audio.</p>
+          <p id="live-status" role="status"></p>
           <p id="live-demo-notice">Your browser sends live microphone audio and the sample brief to Dograh so Sam can respond. For calls from India, Google may use demo audio to improve its products. Adults only. Use fictional details, never patient information.</p>
         </div>
         <details class="voice-output" id="voice-output">
@@ -203,8 +199,13 @@
           </dl>
           <p>Sam can answer FAQs or capture a callback. Live transfers and confirmed bookings depend on the systems agreed and tested for your project.</p>
           <div id="clinic-handoff" hidden>
-            <h4>Example handoff</h4>
-            <p>After a call, Sam could send the note to your clinic’s reception inbox. The receptionist checks the appointment calendar and calls the patient back during the requested window to confirm a time.</p>
+            <h4>WhatsApp preview · Nothing sent</h4>
+            <p>With a WhatsApp connection, Sam could route this message to the staff number your clinic chooses.</p>
+            <div class="message-preview" aria-live="polite">
+              <strong>Sam · Callback request</strong>
+              <p id="message-body"></p>
+            </div>
+            <p>The receptionist checks the calendar and calls back during the requested window to confirm an available time.</p>
           </div>
           <button id="print-note" type="button" hidden>Print sample note</button>
         </section>
@@ -219,8 +220,12 @@
           <h2 id="demo-heading" tabindex="-1">Pest control callback walkthrough</h2>
           <p id="walkthrough-intro">Read the fictional conversation and see the request the team would receive.</p>
           <div class="walkthrough-language">
-            <label for="walkthrough-language">Conversation language</label>
-            <select id="walkthrough-language"><option value="en">English</option><option value="hi">Hindi</option><option value="pa" hidden>Punjabi · ਪੰਜਾਬੀ</option></select>
+            <label for="walkthrough-language">Multilingual</label>
+            <select id="walkthrough-language">
+              <option value="en" lang="en">Can someone come tomorrow?</option>
+              <option value="hi" lang="hi">क्या कोई कल आ सकता है?</option>
+              <option value="pa" lang="pa" hidden>ਕੀ ਸਮਾਂ ਮਿਲ ਸਕਦਾ ਹੈ?</option>
+            </select>
             <label for="preferred-time" hidden>Preferred time</label>
             <select id="preferred-time" hidden>
               <option value="4">Saturday after 4 pm</option>
