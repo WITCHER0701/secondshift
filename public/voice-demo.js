@@ -8,6 +8,7 @@ const callbackPanel = callbackNote.parentElement;
 const walkthroughNote = document.querySelector('#walkthrough-note');
 const clinicWalkthrough = document.querySelector('#clinic-walkthrough');
 const previewWhatsApp = document.querySelector('#preview-whatsapp');
+const previewRecipient = document.querySelector('#preview-recipient');
 const printNote = document.querySelector('#print-note');
 const handoff = document.querySelector('#clinic-handoff');
 const dentalControls = document.querySelectorAll('.clinic-next, #clinic-handoff, #print-note, #preferred-time, label[for="preferred-time"]');
@@ -64,11 +65,11 @@ dentalText('#text-demo summary span', 'Dental call and WhatsApp preview');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
 dentalText('#sample-callback > p:last-of-type', 'This demo keeps the note on this page. Nothing is sent to a clinic.');
-const handoffFields = handoff.querySelectorAll('h4, p, strong');
+const handoffFields = handoff.querySelectorAll('h4, p, #message-recipient, strong');
 const handoffCopy = {
   en: Array.from(handoffFields, field => field.textContent),
-  hi: ['WhatsApp का उदाहरण · कोई संदेश नहीं भेजा गया', 'WhatsApp से जोड़ने पर सैम यह संदेश क्लिनिक के चुने हुए स्टाफ़ नंबर पर भेज सकता है।', 'सैम · वापस कॉल करने का अनुरोध', '', 'रिसेप्शनिस्ट कैलेंडर देखता है और मरीज़ के बताए समय पर फ़ोन करके उपलब्ध समय की पुष्टि करता है।'],
-  pa: ['WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ', 'WhatsApp ਨਾਲ ਜੋੜਨ ’ਤੇ ਸੈਮ ਇਹ ਸੁਨੇਹਾ ਕਲੀਨਿਕ ਵੱਲੋਂ ਚੁਣੇ ਸਟਾਫ਼ ਦੇ ਨੰਬਰ ’ਤੇ ਭੇਜ ਸਕਦਾ ਹੈ।', 'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ', '', 'ਰਿਸੈਪਸ਼ਨਿਸਟ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ ਅਤੇ ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਕੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ।'],
+  hi: ['WhatsApp का उदाहरण · कोई संदेश नहीं भेजा गया', 'WhatsApp से जोड़ने पर सैम कॉल का नोट क्लिनिक की रिसेप्शन टीम के WhatsApp नंबर पर भेज सकता है।', 'प्राप्तकर्ता: क्लिनिक की रिसेप्शन टीम', 'सैम · वापस कॉल करने का अनुरोध', '', 'रिसेप्शनिस्ट कैलेंडर देखता है और मरीज़ के बताए समय पर फ़ोन करके उपलब्ध समय की पुष्टि करता है।'],
+  pa: ['WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ', 'WhatsApp ਨਾਲ ਜੋੜਨ ’ਤੇ ਸੈਮ ਕਾਲ ਦਾ ਨੋਟ ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ ਦੇ WhatsApp ਨੰਬਰ ’ਤੇ ਭੇਜ ਸਕਦਾ ਹੈ।', 'ਪ੍ਰਾਪਤਕਰਤਾ: ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ', 'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ', '', 'ਰਿਸੈਪਸ਼ਨਿਸਟ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ ਅਤੇ ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਕੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ।'],
 };
 const dentalNotes = {
   en: ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'],
@@ -153,6 +154,7 @@ function updateBrief() {
   document.body.dataset.example = dental ? 'dental' : 'standard';
   clinicWalkthrough.hidden = dental || Boolean(brief);
   previewWhatsApp.hidden = !dental && Boolean(brief) && brief !== pestControlExample;
+  previewRecipient.hidden = previewWhatsApp.hidden;
   dentalControls.forEach(control => { control.hidden = !dental; });
   if (!dental) preferredTime.value = '4';
   walkthroughLanguage.querySelector('[value="pa"]').hidden = !dental;

@@ -127,6 +127,7 @@
   background: #d6f2dd; color: #134f34; font-weight: 700;
 }
 #preview-whatsapp:hover { background: #bde9cd; }
+#preview-recipient { margin: 3px auto 8px; font-size: 13px; color: var(--ink); }
 #preview-whatsapp:focus-visible, #clinic-handoff:focus { outline: 3px solid #166942; outline-offset: 4px; }
 #live-start { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 140px; box-shadow: 0 5px 15px #243e3033; }
 #live-start .mic-mark { font-size: 8px; transform: translateY(1px); }
@@ -182,6 +183,7 @@
   overflow-wrap: anywhere;
 }
 .message-preview strong { color: var(--accent); }
+#message-recipient { display: block; font-weight: 700; margin-bottom: 8px; }
 #message-body { margin-top: 5px; white-space: pre-line; line-height: 1.65; }
 #print-note { margin-top: 12px; font-size: 14px; }
 #walkthrough-note:empty { display: none; }
