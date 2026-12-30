@@ -15,12 +15,12 @@
   <link rel="canonical" href="https://www.secondshift.space/voice.html">
   <link rel="icon" href="/site-icon.svg?v=grid" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css?v=buyer-path">
-  <link rel="stylesheet" href="/voice.css?v=clinic-note">
+  <link rel="stylesheet" href="/voice.css?v=clinic-handoff">
   <link rel="stylesheet" href="/voice-story.css?v=brand">
   <script src="/bubble-pop.js?v=liquid-burst" defer></script>
   <script src="/voice-story.js?v=bubble-pop" defer></script>
   <script src="/voice-transport.js?v=business-brief" defer></script>
-  <script src="/voice-demo.js?v=clinic-note" defer></script>
+  <script src="/voice-demo.js?v=clinic-handoff" defer></script>
 </head>
 <body class="voice-lab">
   <a class="skip" href="#main">Skip to content</a>
@@ -144,8 +144,8 @@
           <button id="live-end" type="button" class="end-call" hidden>Hang up</button>
           <a class="site-button" href="#text-demo" id="no-mic-demo">Try without a microphone</a>
           <a class="site-text-link" id="clinic-walkthrough" href="/voice.html?example=dental#text-demo">Read the dental call and callback note</a>
-          <p id="live-status" role="status">Uses your microphone during the call.</p>
-          <p id="live-demo-notice">Demo for adults. Use fictional details only. Live calls send audio to a voice provider. For India calls, Google may use demo audio to improve its products.</p>
+          <p id="live-status" role="status">The written walkthrough uses no microphone and sends no audio.</p>
+          <p id="live-demo-notice">Your browser sends live microphone audio and the sample brief to Dograh so Sam can respond. For calls from India, Google may use demo audio to improve its products. Adults only. Use fictional details, never patient information.</p>
         </div>
         <details class="voice-output" id="voice-output">
           <summary>Speakers and sound test</summary>
@@ -202,6 +202,10 @@
             <dt>Next action</dt><dd>Team calls back to confirm availability and pricing</dd>
           </dl>
           <p>Sam can answer FAQs or capture a callback. Live transfers and confirmed bookings depend on the systems agreed and tested for your project.</p>
+          <div id="clinic-handoff" hidden>
+            <h4>Example handoff</h4>
+            <p>After a call, Sam could send the note to your clinic’s reception inbox. The receptionist checks the appointment calendar and calls the patient back during the requested window to confirm a time.</p>
+          </div>
           <button id="print-note" type="button" hidden>Print sample note</button>
         </section>
       </section>

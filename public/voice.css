@@ -141,6 +141,9 @@
 .callback-example dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 5px 10px; margin: 12px 0; font-size: 13px; }
 .callback-example dt { font-weight: 690; }
 .callback-example dd { margin: 0; }
+#clinic-handoff { margin-top: 14px; padding: 12px; border-radius: 10px; background: #edf3e9; }
+#clinic-handoff h4 { margin: 0 0 4px; font-size: 14px; }
+#clinic-handoff p { color: var(--ink); }
 #print-note { margin-top: 12px; font-size: 14px; }
 #walkthrough-note .callback-example { max-width: 68ch; margin-inline: auto; }
 .clinic-next { margin: 24px 0; max-width: 75ch; }
@@ -192,5 +195,6 @@
     border: 0;
     padding: 0;
   }
-  body[data-example="dental"] #print-note { display: none; }
+  body[data-example="dental"] #print-note,
+  body[data-example="dental"] #clinic-handoff { display: none; }
 }

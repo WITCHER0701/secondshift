@@ -8,7 +8,8 @@ const callbackPanel = callbackNote.parentElement;
 const walkthroughNote = document.querySelector('#walkthrough-note');
 const clinicWalkthrough = document.querySelector('#clinic-walkthrough');
 const printNote = document.querySelector('#print-note');
-const dentalControls = document.querySelectorAll('.clinic-next, #print-note, #preferred-time, label[for="preferred-time"]');
+const handoff = document.querySelector('#clinic-handoff');
+const dentalControls = document.querySelectorAll('.clinic-next, #clinic-handoff, #print-note, #preferred-time, label[for="preferred-time"]');
 const briefInput = document.querySelector('#business-brief');
 const briefExample = document.querySelector('#brief-example');
 const briefClear = document.querySelector('#brief-clear');
@@ -54,7 +55,12 @@ dentalText('#walkthrough-intro', 'No microphone needed. Change the preferred tim
 dentalText('#text-demo summary span', 'Read the dental call and callback note');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
-dentalText('#sample-callback p:last-of-type', 'This sample stays on the page. Sam records a preference. Your front desk checks availability and confirms the appointment.');
+dentalText('#sample-callback > p:last-of-type', 'This demo keeps the note on this page. Nothing is sent to a clinic.');
+const handoffCopy = {
+  en: [handoff.querySelector('h4').textContent, handoff.querySelector('p').textContent],
+  hi: ['नोट कैसे पहुँच सकता है', 'यह सिर्फ़ एक उदाहरण है। इस डेमो में क्लिनिक को कोई नोट नहीं भेजा जाता। कॉल के बाद सैम नोट क्लिनिक के रिसेप्शन के इनबॉक्स में भेज सकता है। रिसेप्शनिस्ट अपॉइंटमेंट का कैलेंडर देखता है और मरीज़ के बताए समय पर फ़ोन करके उपलब्ध समय की पुष्टि करता है।'],
+  pa: ['ਨੋਟ ਕਿਵੇਂ ਪਹੁੰਚ ਸਕਦਾ ਹੈ', 'ਇਹ ਸਿਰਫ਼ ਇੱਕ ਉਦਾਹਰਨ ਹੈ। ਇਸ ਡੈਮੋ ਵਿੱਚ ਕਲੀਨਿਕ ਨੂੰ ਕੋਈ ਨੋਟ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ। ਕਾਲ ਤੋਂ ਬਾਅਦ ਸੈਮ ਨੋਟ ਕਲੀਨਿਕ ਦੇ ਰਿਸੈਪਸ਼ਨ ਦੇ ਇਨਬਾਕਸ ਵਿੱਚ ਭੇਜ ਸਕਦਾ ਹੈ। ਰਿਸੈਪਸ਼ਨਿਸਟ ਮੁਲਾਕਾਤਾਂ ਦਾ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ ਅਤੇ ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਕੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ।'],
+};
 const dentalNotes = {
   en: ['Routine dental check-up', 'Saturday after 4 pm', 'Friday, 10–11 am · sample number ending 0100', 'Front desk checks availability and offers a time by phone'],
   hi: ['दाँतों का चेकअप', 'शनिवार शाम चार बजे के बाद', 'शुक्रवार सुबह 10–11 बजे · काल्पनिक नंबर के आखिरी अंक 0100', 'रिसेप्शन उपलब्धता जाँचकर फ़ोन पर समय की पुष्टि करेगा'],
@@ -200,6 +206,12 @@ function updateTranscript() {
   const dental = document.body.dataset.example === 'dental';
   const language = walkthroughLanguage.value;
   const values = dental ? dentalNotes[language] : standardNote;
+  if (dental) {
+    handoff.lang = language;
+    const [title, description] = handoffCopy[language];
+    handoff.querySelector('h4').textContent = title;
+    handoff.querySelector('p').textContent = description;
+  }
   const later = dental && preferredTime.value === '6';
   const changeTime = text => later ? text.replace(dentalNotes[language][1], laterTimes[language]) : text;
   noteFields.forEach((field, i) => {
