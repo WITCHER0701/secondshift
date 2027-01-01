@@ -77,7 +77,6 @@ const handoffCopy = {
     'सैम · वापस कॉल करने का अनुरोध',
     '',
     'रिसेप्शन टीम क्या करेगी',
-    'मरीज़ की सहमति के बाद ही अपॉइंटमेंट की पुष्टि करें और क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें।',
   ],
   pa: [
     'WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ',
@@ -87,7 +86,6 @@ const handoffCopy = {
     'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ',
     '',
     'ਰਿਸੈਪਸ਼ਨ ਟੀਮ ਕੀ ਕਰੇਗੀ',
-    'ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਮੁਲਾਕਾਤ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ ਅਤੇ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ।',
   ],
 };
 const dentalNotes = {
@@ -110,16 +108,22 @@ const deskExamples = {
     call: 'Call the patient on Friday between 10 and 11 am. Saturday after 4 pm is their preferred visit time, not a booking.',
     offer: 'If the calendar shows a free slot, ask “Would Saturday at 5 pm work for you?”',
     laterOffer: 'If the calendar shows a free slot, ask “Would Saturday at 7 pm work for you?”',
+    confirm: 'If they agree, say “Your check-up is confirmed for Saturday at 5 pm.” Then update the clinic’s appointment records. If they decline, offer another available time before confirming.',
+    laterConfirm: 'If they agree, say “Your check-up is confirmed for Saturday at 7 pm.” Then update the clinic’s appointment records. If they decline, offer another available time before confirming.',
   },
   hi: {
     call: 'मरीज़ को शुक्रवार सुबह 10 से 11 बजे के बीच फ़ोन करें। शनिवार शाम चार बजे के बाद आने की उनकी पसंद है, अपॉइंटमेंट अभी तय नहीं है।',
     offer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम पाँच बजे आना आपके लिए ठीक रहेगा?”',
     laterOffer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम सात बजे आना आपके लिए ठीक रहेगा?”',
+    confirm: 'अगर मरीज़ सहमत हो, कहें “आपका चेकअप शनिवार शाम पाँच बजे के लिए पक्का है।” फिर क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर पुष्टि से पहले दूसरा उपलब्ध समय पूछें।',
+    laterConfirm: 'अगर मरीज़ सहमत हो, कहें “आपका चेकअप शनिवार शाम सात बजे के लिए पक्का है।” फिर क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर पुष्टि से पहले दूसरा उपलब्ध समय पूछें।',
   },
   pa: {
     call: 'ਮਰੀਜ਼ ਨੂੰ ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10 ਤੋਂ 11 ਵਜੇ ਵਿਚਕਾਰ ਫ਼ੋਨ ਕਰੋ। ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਆਉਣਾ ਉਨ੍ਹਾਂ ਦੀ ਪਸੰਦ ਹੈ। ਮੁਲਾਕਾਤ ਹਾਲੇ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।',
     offer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
     laterOffer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
+    confirm: 'ਜੇ ਮਰੀਜ਼ ਸਹਿਮਤ ਹੋਵੇ, ਕਹੋ “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਪੱਕਾ ਹੈ।” ਫਿਰ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਜੇ ਉਹ ਇਨਕਾਰ ਕਰੇ ਤਾਂ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ।',
+    laterConfirm: 'ਜੇ ਮਰੀਜ਼ ਸਹਿਮਤ ਹੋਵੇ, ਕਹੋ “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਪੱਕਾ ਹੈ।” ਫਿਰ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਜੇ ਉਹ ਇਨਕਾਰ ਕਰੇ ਤਾਂ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ।',
   },
 };
 const writtenNotice = document.querySelector('.written-notice');
@@ -255,7 +259,7 @@ function focusWalkthrough(target) {
   walkthrough.open = true;
   positionNote();
   target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: 'center' });
+  target.scrollIntoView({ block: 'start' });
 }
 
 noMicLink.addEventListener('click', event => {
@@ -323,6 +327,7 @@ function updateTranscript() {
     const steps = document.querySelectorAll('#desk-example li');
     steps[0].textContent = changeTime(example.call);
     steps[1].textContent = later ? example.laterOffer : example.offer;
+    steps[2].textContent = later ? example.laterConfirm : example.confirm;
   }
   document.querySelectorAll('[data-demo-language]').forEach(transcript => {
     transcript.hidden = transcript.dataset.demoLanguage !== language;

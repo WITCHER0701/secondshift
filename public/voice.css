@@ -172,7 +172,7 @@
 .callback-example dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 5px 10px; margin: 12px 0; font-size: 13px; }
 .callback-example dt { font-weight: 690; }
 .callback-example dd { margin: 0; }
-#clinic-handoff { margin-top: 14px; padding: 16px; border: 1px solid #b5d0ba; border-radius: 14px; background: #edf3e9; }
+#clinic-handoff { margin-top: 14px; padding: 16px; border: 1px solid #b5d0ba; border-radius: 14px; background: #edf3e9; scroll-margin-top: 16px; }
 #clinic-handoff h4 { margin: 0 0 6px; color: var(--accent); font-size: 17px; }
 #desk-heading { margin: 0 0 5px; color: var(--accent); font-size: 15px; }
 #desk-example { margin: 6px 0 10px; padding-left: 22px; line-height: 1.55; }
