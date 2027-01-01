@@ -76,8 +76,7 @@ const handoffCopy = {
     'प्राप्तकर्ता: क्लिनिक की रिसेप्शन टीम',
     'सैम · वापस कॉल करने का अनुरोध',
     '',
-    'इस नोट को कैसे पढ़ें',
-    '',
+    'रिसेप्शन टीम क्या करेगी',
     'मरीज़ की सहमति के बाद ही अपॉइंटमेंट की पुष्टि करें और क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें।',
   ],
   pa: [
@@ -87,8 +86,7 @@ const handoffCopy = {
     'ਪ੍ਰਾਪਤਕਰਤਾ: ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ',
     'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ',
     '',
-    'ਇਹ ਨੋਟ ਕਿਵੇਂ ਪੜ੍ਹੀਏ',
-    '',
+    'ਰਿਸੈਪਸ਼ਨ ਟੀਮ ਕੀ ਕਰੇਗੀ',
     'ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਮੁਲਾਕਾਤ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ ਅਤੇ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ।',
   ],
 };
@@ -322,7 +320,9 @@ function updateTranscript() {
     document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]]
       .map((value, i) => messageLabels[language][i] + ': ' + value).join('\n');
     const example = deskExamples[language];
-    document.querySelector('#desk-example').textContent = changeTime(example.call) + ' ' + (later ? example.laterOffer : example.offer);
+    const steps = document.querySelectorAll('#desk-example li');
+    steps[0].textContent = changeTime(example.call);
+    steps[1].textContent = later ? example.laterOffer : example.offer;
   }
   document.querySelectorAll('[data-demo-language]').forEach(transcript => {
     transcript.hidden = transcript.dataset.demoLanguage !== language;
