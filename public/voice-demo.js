@@ -126,6 +126,11 @@ const deskExamples = {
     laterConfirm: 'ਜੇ ਮਰੀਜ਼ ਸਹਿਮਤ ਹੋਵੇ, ਕਹੋ “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਪੱਕਾ ਹੈ।” ਫਿਰ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਜੇ ਉਹ ਇਨਕਾਰ ਕਰੇ ਤਾਂ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ।',
   },
 };
+const timeClarity = {
+  en: ['CALL BACK: Friday, 10–11 am', 'CONFIRM ONLY after a slot is available and the patient agrees.'],
+  hi: ['वापस फ़ोन: शुक्रवार सुबह 10–11 बजे', 'पुष्टि तभी करें जब समय उपलब्ध हो और मरीज़ सहमत हो।'],
+  pa: ['ਵਾਪਸ ਫ਼ੋਨ: ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ', 'ਪੁਸ਼ਟੀ ਸਿਰਫ਼ ਸਮਾਂ ਉਪਲਬਧ ਹੋਣ ਅਤੇ ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਕਰੋ।'],
+};
 const writtenNotice = document.querySelector('.written-notice');
 const writtenNotices = {
   en: writtenNotice.textContent,
@@ -323,6 +328,7 @@ function updateTranscript() {
   if (dental) {
     document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]]
       .map((value, i) => messageLabels[language][i] + ': ' + value).join('\n');
+    document.querySelectorAll('#time-clarity div').forEach((line, i) => { line.textContent = timeClarity[language][i]; });
     const example = deskExamples[language];
     const steps = document.querySelectorAll('#desk-example li');
     steps[0].textContent = changeTime(example.call);
