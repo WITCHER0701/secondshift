@@ -112,7 +112,8 @@
   background: none;
   text-decoration: underline;
 }
-#read-notice { margin: 5px 0 10px; color: var(--accent); font-size: 14px; font-weight: 650; }
+#read-notice, .written-notice { margin: 12px 0 6px; color: var(--accent); font-size: 14px; font-weight: 650; }
+.written-notice { margin: 0 0 10px; }
 .voice-console[data-state="error"] #no-mic-demo { background: var(--accent); border-color: var(--accent); color: white; }
 .primary, .end-call, .voice-card button {
   border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px;
@@ -173,6 +174,8 @@
 .callback-example dd { margin: 0; }
 #clinic-handoff { margin-top: 14px; padding: 16px; border: 1px solid #b5d0ba; border-radius: 14px; background: #edf3e9; }
 #clinic-handoff h4 { margin: 0 0 6px; color: var(--accent); font-size: 17px; }
+#desk-heading { margin: 0 0 5px; color: var(--accent); font-size: 15px; }
+#desk-example { line-height: 1.55; }
 #clinic-handoff p { color: var(--ink); }
 #clinic-handoff > p + p { margin-top: 8px; }
 .message-preview {

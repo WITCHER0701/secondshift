@@ -61,12 +61,12 @@ dentalText('#walkthrough-language [value="hi"]', 'क्या चेकअप �
 dentalText('#brief-help', 'Edit the fictional clinic’s instructions or clear the brief to try another example.');
 dentalText('#demo-heading', 'Dental appointment walkthrough');
 dentalText('#no-mic-demo', 'For clinics · Read the dental call');
-dentalText('#walkthrough-intro', 'The written example uses fictional details and sends no audio or messages. Change the preferred time to update the conversation, note and WhatsApp preview.');
+dentalText('#walkthrough-intro', 'The written walkthrough sends no audio or messages. Change the preferred time to update the conversation, note and WhatsApp preview.');
 dentalText('#text-demo summary span', 'Read the dental call');
 dentalText('#sample-callback h3', 'Sample note for the front desk');
 dentalText('#sample-callback p', 'Fictional example · no appointment booked');
 dentalText('#sample-callback > p:last-of-type', 'This demo keeps the note on this page. Nothing is sent to a clinic.');
-const handoffFields = handoff.querySelectorAll('h4, p, #message-recipient, strong');
+const handoffFields = handoff.querySelectorAll('h4, h5, p, #message-recipient, strong');
 const handoffCopy = {
   en: Array.from(handoffFields, field => field.textContent),
   hi: [
@@ -76,7 +76,9 @@ const handoffCopy = {
     'प्राप्तकर्ता: क्लिनिक की रिसेप्शन टीम',
     'सैम · वापस कॉल करने का अनुरोध',
     '',
-    'नोट मिलने पर रिसेप्शनिस्ट कैलेंडर देखता है, मरीज़ के बताए समय पर फ़ोन करता है और उपलब्ध समय की पुष्टि करके क्लिनिक के अपॉइंटमेंट रिकॉर्ड को अपडेट करता है।',
+    'इस नोट को कैसे पढ़ें',
+    '',
+    'मरीज़ की सहमति के बाद ही अपॉइंटमेंट की पुष्टि करें और क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें।',
   ],
   pa: [
     'WhatsApp ਦੀ ਝਲਕ · ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ',
@@ -85,7 +87,9 @@ const handoffCopy = {
     'ਪ੍ਰਾਪਤਕਰਤਾ: ਕਲੀਨਿਕ ਦੀ ਰਿਸੈਪਸ਼ਨ ਟੀਮ',
     'ਸੈਮ · ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦੀ ਬੇਨਤੀ',
     '',
-    'ਨੋਟ ਮਿਲਣ ’ਤੇ ਰਿਸੈਪਸ਼ਨਿਸਟ ਕੈਲੰਡਰ ਵੇਖਦਾ ਹੈ, ਮਰੀਜ਼ ਦੇ ਦੱਸੇ ਸਮੇਂ ’ਤੇ ਫ਼ੋਨ ਕਰਦਾ ਹੈ ਅਤੇ ਉਪਲਬਧ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਕੇ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰਦਾ ਹੈ।',
+    'ਇਹ ਨੋਟ ਕਿਵੇਂ ਪੜ੍ਹੀਏ',
+    '',
+    'ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਮੁਲਾਕਾਤ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ ਅਤੇ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ।',
   ],
 };
 const dentalNotes = {
@@ -97,6 +101,29 @@ const laterTimes = {
   en: 'Saturday after 6 pm',
   hi: 'शनिवार शाम छह बजे के बाद',
   pa: 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ',
+};
+const deskExamples = {
+  en: {
+    call: 'Call the patient on Friday between 10 and 11 am. Saturday after 4 pm is their preferred visit time, not a booking.',
+    offer: 'If the calendar shows a free slot, ask “Would Saturday at 5 pm work for you?”',
+    laterOffer: 'If the calendar shows a free slot, ask “Would Saturday at 7 pm work for you?”',
+  },
+  hi: {
+    call: 'मरीज़ को शुक्रवार सुबह 10 से 11 बजे के बीच फ़ोन करें। शनिवार शाम चार बजे के बाद आने की उनकी पसंद है, अपॉइंटमेंट अभी तय नहीं है।',
+    offer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम पाँच बजे आना आपके लिए ठीक रहेगा?”',
+    laterOffer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम सात बजे आना आपके लिए ठीक रहेगा?”',
+  },
+  pa: {
+    call: 'ਮਰੀਜ਼ ਨੂੰ ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10 ਤੋਂ 11 ਵਜੇ ਵਿਚਕਾਰ ਫ਼ੋਨ ਕਰੋ। ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਆਉਣਾ ਉਨ੍ਹਾਂ ਦੀ ਪਸੰਦ ਹੈ। ਮੁਲਾਕਾਤ ਹਾਲੇ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।',
+    offer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
+    laterOffer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
+  },
+};
+const writtenNotice = document.querySelector('.written-notice');
+const writtenNotices = {
+  en: writtenNotice.textContent,
+  hi: 'लिखित उदाहरण · माइक्रोफ़ोन की ज़रूरत नहीं है। कोई ऑडियो नहीं भेजा जाता।',
+  pa: 'ਲਿਖਤੀ ਉਦਾਹਰਨ · ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ। ਕੋਈ ਆਡੀਓ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ।',
 };
 const noteFields = callbackNote.querySelectorAll('dd');
 const standardNote = Array.from(noteFields, field => field.textContent);
@@ -272,6 +299,8 @@ function updateTranscript() {
   updatePrompt();
   const dental = document.body.dataset.example === 'dental';
   const language = walkthroughLanguage.value;
+  writtenNotice.lang = language;
+  writtenNotice.textContent = writtenNotices[language];
   const values = dental ? dentalNotes[language] : standardNote;
   if (dental) {
     handoff.lang = language;
@@ -286,6 +315,8 @@ function updateTranscript() {
   });
   if (dental) {
     document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]].join('\n');
+    const example = deskExamples[language];
+    document.querySelector('#desk-example').textContent = changeTime(example.call) + ' ' + (later ? example.laterOffer : example.offer);
   }
   document.querySelectorAll('[data-demo-language]').forEach(transcript => {
     transcript.hidden = transcript.dataset.demoLanguage !== language;
