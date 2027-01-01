@@ -108,22 +108,22 @@ const deskExamples = {
     call: 'Call the patient on Friday between 10 and 11 am. Saturday after 4 pm is their preferred visit time, not a booking.',
     offer: 'If the calendar shows a free slot, ask “Would Saturday at 5 pm work for you?”',
     laterOffer: 'If the calendar shows a free slot, ask “Would Saturday at 7 pm work for you?”',
-    confirm: 'If they agree, say “Your check-up is confirmed for Saturday at 5 pm.” Then update the clinic’s appointment records. If they decline, offer another available time before confirming.',
-    laterConfirm: 'If they agree, say “Your check-up is confirmed for Saturday at 7 pm.” Then update the clinic’s appointment records. If they decline, offer another available time before confirming.',
+    confirm: 'Patient: “Yes, 5 pm works.” Staff: “Your check-up is confirmed for Saturday at 5 pm.” Only after this agreement, update the clinic’s appointment records. If the patient declines, offer another available time. Nothing is confirmed until they agree.',
+    laterConfirm: 'Patient: “Yes, 7 pm works.” Staff: “Your check-up is confirmed for Saturday at 7 pm.” Only after this agreement, update the clinic’s appointment records. If the patient declines, offer another available time. Nothing is confirmed until they agree.',
   },
   hi: {
     call: 'मरीज़ को शुक्रवार सुबह 10 से 11 बजे के बीच फ़ोन करें। शनिवार शाम चार बजे के बाद आने की उनकी पसंद है, अपॉइंटमेंट अभी तय नहीं है।',
     offer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम पाँच बजे आना आपके लिए ठीक रहेगा?”',
     laterOffer: 'कैलेंडर में समय खाली हो तो पूछें “क्या शनिवार शाम सात बजे आना आपके लिए ठीक रहेगा?”',
-    confirm: 'अगर मरीज़ सहमत हो, कहें “आपका चेकअप शनिवार शाम पाँच बजे के लिए पक्का है।” फिर क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर पुष्टि से पहले दूसरा उपलब्ध समय पूछें।',
-    laterConfirm: 'अगर मरीज़ सहमत हो, कहें “आपका चेकअप शनिवार शाम सात बजे के लिए पक्का है।” फिर क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर पुष्टि से पहले दूसरा उपलब्ध समय पूछें।',
+    confirm: 'मरीज़: “हाँ, पाँच बजे ठीक है।” स्टाफ़: “आपका चेकअप शनिवार शाम पाँच बजे के लिए पक्का है।” सहमति के बाद ही क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर दूसरा उपलब्ध समय पूछें। सहमति से पहले कोई पुष्टि नहीं होती।',
+    laterConfirm: 'मरीज़: “हाँ, सात बजे ठीक है।” स्टाफ़: “आपका चेकअप शनिवार शाम सात बजे के लिए पक्का है।” सहमति के बाद ही क्लिनिक का अपॉइंटमेंट रिकॉर्ड अपडेट करें। मना करने पर दूसरा उपलब्ध समय पूछें। सहमति से पहले कोई पुष्टि नहीं होती।',
   },
   pa: {
     call: 'ਮਰੀਜ਼ ਨੂੰ ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10 ਤੋਂ 11 ਵਜੇ ਵਿਚਕਾਰ ਫ਼ੋਨ ਕਰੋ। ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ ਆਉਣਾ ਉਨ੍ਹਾਂ ਦੀ ਪਸੰਦ ਹੈ। ਮੁਲਾਕਾਤ ਹਾਲੇ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।',
     offer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
     laterOffer: 'ਜੇ ਕੈਲੰਡਰ ਵਿੱਚ ਸਮਾਂ ਖਾਲੀ ਹੈ ਤਾਂ ਪੁੱਛੋ “ਕੀ ਤੁਸੀਂ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਆ ਸਕਦੇ ਹੋ?”',
-    confirm: 'ਜੇ ਮਰੀਜ਼ ਸਹਿਮਤ ਹੋਵੇ, ਕਹੋ “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਪੱਕਾ ਹੈ।” ਫਿਰ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਜੇ ਉਹ ਇਨਕਾਰ ਕਰੇ ਤਾਂ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ।',
-    laterConfirm: 'ਜੇ ਮਰੀਜ਼ ਸਹਿਮਤ ਹੋਵੇ, ਕਹੋ “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਪੱਕਾ ਹੈ।” ਫਿਰ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਜੇ ਉਹ ਇਨਕਾਰ ਕਰੇ ਤਾਂ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ।',
+    confirm: 'ਮਰੀਜ਼: “ਹਾਂ, ਪੰਜ ਵਜੇ ਠੀਕ ਹੈ।” ਸਟਾਫ਼: “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਪੰਜ ਵਜੇ ਪੱਕਾ ਹੈ।” ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਇਨਕਾਰ ਕਰਨ ’ਤੇ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ। ਸਹਿਮਤੀ ਤੋਂ ਪਹਿਲਾਂ ਕੁਝ ਵੀ ਪੱਕਾ ਨਹੀਂ ਹੁੰਦਾ।',
+    laterConfirm: 'ਮਰੀਜ਼: “ਹਾਂ, ਸੱਤ ਵਜੇ ਠੀਕ ਹੈ।” ਸਟਾਫ਼: “ਤੁਹਾਡਾ ਚੈੱਕਅੱਪ ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਸੱਤ ਵਜੇ ਪੱਕਾ ਹੈ।” ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਕਲੀਨਿਕ ਦਾ ਮੁਲਾਕਾਤਾਂ ਦਾ ਰਿਕਾਰਡ ਅੱਪਡੇਟ ਕਰੋ। ਇਨਕਾਰ ਕਰਨ ’ਤੇ ਹੋਰ ਉਪਲਬਧ ਸਮਾਂ ਪੁੱਛੋ। ਸਹਿਮਤੀ ਤੋਂ ਪਹਿਲਾਂ ਕੁਝ ਵੀ ਪੱਕਾ ਨਹੀਂ ਹੁੰਦਾ।',
   },
 };
 const timeClarity = {
