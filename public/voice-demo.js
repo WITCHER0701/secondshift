@@ -99,9 +99,9 @@ const laterTimes = {
   pa: 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ',
 };
 const messageLabels = {
-  en: ['Request', 'Requested appointment (not confirmed)', 'Call back on', 'Next step'],
-  hi: ['अनुरोध', 'पसंदीदा अपॉइंटमेंट (पुष्टि बाकी)', 'वापस फ़ोन करने का समय', 'अगला कदम'],
-  pa: ['ਬੇਨਤੀ', 'ਪਸੰਦੀਦਾ ਮੁਲਾਕਾਤ (ਪੁਸ਼ਟੀ ਬਾਕੀ)', 'ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦਾ ਸਮਾਂ', 'ਅਗਲਾ ਕਦਮ'],
+  en: ['Request', 'WHEN STAFF CALLS THE PATIENT', 'WHEN THE PATIENT WANTS TO VISIT (not confirmed)', 'Next step'],
+  hi: ['अनुरोध', 'स्टाफ़ मरीज़ को कब फ़ोन करे', 'मरीज़ कब आना चाहता है (पुष्टि बाकी)', 'अगला कदम'],
+  pa: ['ਬੇਨਤੀ', 'ਸਟਾਫ਼ ਮਰੀਜ਼ ਨੂੰ ਕਦੋਂ ਫ਼ੋਨ ਕਰੇ', 'ਮਰੀਜ਼ ਕਦੋਂ ਆਉਣਾ ਚਾਹੁੰਦਾ ਹੈ (ਪੁਸ਼ਟੀ ਬਾਕੀ)', 'ਅਗਲਾ ਕਦਮ'],
 };
 const deskExamples = {
   en: {
@@ -127,14 +127,14 @@ const deskExamples = {
   },
 };
 const timeClarity = {
-  en: ['CALL BACK: Friday, 10–11 am', 'VISIT PREFERENCE: Saturday after 4 pm. This is not a 4 pm appointment. No appointment is confirmed yet.', 'CONFIRM ONLY after a slot is available and the patient agrees.'],
-  hi: ['वापस फ़ोन: शुक्रवार सुबह 10–11 बजे', 'आने की पसंद: शनिवार शाम चार बजे के बाद। यह चार बजे का अपॉइंटमेंट नहीं है। अभी कोई अपॉइंटमेंट पक्का नहीं है।', 'पुष्टि तभी करें जब समय उपलब्ध हो और मरीज़ सहमत हो।'],
-  pa: ['ਵਾਪਸ ਫ਼ੋਨ: ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ', 'ਆਉਣ ਦੀ ਪਸੰਦ: ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ। ਇਹ ਚਾਰ ਵਜੇ ਦੀ ਮੁਲਾਕਾਤ ਨਹੀਂ ਹੈ। ਹਾਲੇ ਕੋਈ ਮੁਲਾਕਾਤ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।', 'ਪੁਸ਼ਟੀ ਸਿਰਫ਼ ਸਮਾਂ ਉਪਲਬਧ ਹੋਣ ਅਤੇ ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਕਰੋ।'],
+  en: ['CALL BACK: Friday, 10–11 am — staff phones the patient.', 'VISIT PREFERENCE: Saturday after 4 pm — when the patient wants to come in. This is not a 4 pm appointment. No appointment is confirmed yet.', 'CONFIRM ONLY after a slot is available and the patient agrees.'],
+  hi: ['वापस फ़ोन: शुक्रवार सुबह 10–11 बजे — स्टाफ़ मरीज़ को फ़ोन करेगा।', 'आने की पसंद: शनिवार शाम चार बजे के बाद — मरीज़ क्लिनिक आना चाहता है। यह चार बजे का अपॉइंटमेंट नहीं है। अभी कोई अपॉइंटमेंट पक्का नहीं है।', 'पुष्टि तभी करें जब समय उपलब्ध हो और मरीज़ सहमत हो।'],
+  pa: ['ਵਾਪਸ ਫ਼ੋਨ: ਸ਼ੁੱਕਰਵਾਰ ਸਵੇਰੇ 10–11 ਵਜੇ — ਸਟਾਫ਼ ਮਰੀਜ਼ ਨੂੰ ਫ਼ੋਨ ਕਰੇਗਾ।', 'ਆਉਣ ਦੀ ਪਸੰਦ: ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਚਾਰ ਵਜੇ ਤੋਂ ਬਾਅਦ — ਮਰੀਜ਼ ਕਲੀਨਿਕ ਆਉਣਾ ਚਾਹੁੰਦਾ ਹੈ। ਇਹ ਚਾਰ ਵਜੇ ਦੀ ਮੁਲਾਕਾਤ ਨਹੀਂ ਹੈ। ਹਾਲੇ ਕੋਈ ਮੁਲਾਕਾਤ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।', 'ਪੁਸ਼ਟੀ ਸਿਰਫ਼ ਸਮਾਂ ਉਪਲਬਧ ਹੋਣ ਅਤੇ ਮਰੀਜ਼ ਦੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਕਰੋ।'],
 };
 const laterPreference = {
-  en: 'VISIT PREFERENCE: Saturday after 6 pm. This is not a 6 pm appointment. No appointment is confirmed yet.',
-  hi: 'आने की पसंद: शनिवार शाम छह बजे के बाद। यह छह बजे का अपॉइंटमेंट नहीं है। अभी कोई अपॉइंटमेंट पक्का नहीं है।',
-  pa: 'ਆਉਣ ਦੀ ਪਸੰਦ: ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ। ਇਹ ਛੇ ਵਜੇ ਦੀ ਮੁਲਾਕਾਤ ਨਹੀਂ ਹੈ। ਹਾਲੇ ਕੋਈ ਮੁਲਾਕਾਤ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।',
+  en: 'VISIT PREFERENCE: Saturday after 6 pm — when the patient wants to come in. This is not a 6 pm appointment. No appointment is confirmed yet.',
+  hi: 'आने की पसंद: शनिवार शाम छह बजे के बाद — मरीज़ क्लिनिक आना चाहता है। यह छह बजे का अपॉइंटमेंट नहीं है। अभी कोई अपॉइंटमेंट पक्का नहीं है।',
+  pa: 'ਆਉਣ ਦੀ ਪਸੰਦ: ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ — ਮਰੀਜ਼ ਕਲੀਨਿਕ ਆਉਣਾ ਚਾਹੁੰਦਾ ਹੈ। ਇਹ ਛੇ ਵਜੇ ਦੀ ਮੁਲਾਕਾਤ ਨਹੀਂ ਹੈ। ਹਾਲੇ ਕੋਈ ਮੁਲਾਕਾਤ ਪੱਕੀ ਨਹੀਂ ਹੋਈ।',
 };
 const writtenNotice = document.querySelector('.written-notice');
 const writtenNotices = {
@@ -331,7 +331,7 @@ function updateTranscript() {
     else field.removeAttribute('lang');
   });
   if (dental) {
-    document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]]
+    document.querySelector('#message-body').textContent = [values[0], values[2], changeTime(values[1]), values[3]]
       .map((value, i) => messageLabels[language][i] + ': ' + value).join('\n');
     document.querySelectorAll('#time-clarity div').forEach((line, i) => {
       line.textContent = later && i === 1 ? laterPreference[language] : timeClarity[language][i];

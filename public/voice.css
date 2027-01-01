@@ -177,6 +177,7 @@
 #desk-heading { margin: 0 0 5px; color: var(--accent); font-size: 15px; }
 .time-clarity { display: grid; gap: 6px; margin: 8px 0 12px; }
 .time-clarity div { padding: 8px 10px; border-left: 3px solid #166942; background: white; color: #173226; font-weight: 700; font-size: 13px; }
+.time-clarity div:nth-child(2) { border-left-color: #a05a16; background: #fff5e6; color: #623b13; }
 #desk-example { margin: 6px 0 10px; padding-left: 22px; line-height: 1.55; }
 #desk-example li + li { margin-top: 8px; }
 #clinic-handoff p { color: var(--ink); }
