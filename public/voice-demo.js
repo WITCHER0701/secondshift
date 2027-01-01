@@ -102,6 +102,11 @@ const laterTimes = {
   hi: 'शनिवार शाम छह बजे के बाद',
   pa: 'ਸ਼ਨੀਵਾਰ ਸ਼ਾਮ ਛੇ ਵਜੇ ਤੋਂ ਬਾਅਦ',
 };
+const messageLabels = {
+  en: ['Request', 'Requested appointment (not confirmed)', 'Call back on', 'Next step'],
+  hi: ['अनुरोध', 'पसंदीदा अपॉइंटमेंट (पुष्टि बाकी)', 'वापस फ़ोन करने का समय', 'अगला कदम'],
+  pa: ['ਬੇਨਤੀ', 'ਪਸੰਦੀਦਾ ਮੁਲਾਕਾਤ (ਪੁਸ਼ਟੀ ਬਾਕੀ)', 'ਵਾਪਸ ਫ਼ੋਨ ਕਰਨ ਦਾ ਸਮਾਂ', 'ਅਗਲਾ ਕਦਮ'],
+};
 const deskExamples = {
   en: {
     call: 'Call the patient on Friday between 10 and 11 am. Saturday after 4 pm is their preferred visit time, not a booking.',
@@ -314,7 +319,8 @@ function updateTranscript() {
     else field.removeAttribute('lang');
   });
   if (dental) {
-    document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]].join('\n');
+    document.querySelector('#message-body').textContent = [values[0], changeTime(values[1]), values[2], values[3]]
+      .map((value, i) => messageLabels[language][i] + ': ' + value).join('\n');
     const example = deskExamples[language];
     document.querySelector('#desk-example').textContent = changeTime(example.call) + ' ' + (later ? example.laterOffer : example.offer);
   }
